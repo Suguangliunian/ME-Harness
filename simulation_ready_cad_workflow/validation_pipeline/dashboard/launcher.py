@@ -41,7 +41,7 @@ AGENTS = {
     "kimi": ("kimi", None, ()),
 }
 _FIELDS = frozenset({"mode", "project", "task", "provider", "model", "reasoning", "tier",
-                     "budget_hours", "simulation_timeout_seconds", "chrono_python",
+                     "task_difficulty", "budget_hours", "simulation_timeout_seconds", "chrono_python",
                      "reviewer_provider", "reviewer_model", "reviewer_reasoning"})
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@+\[\]-]{0,127}")
 _LOCK = threading.Lock()
@@ -229,6 +229,7 @@ def options(workspace, *, runs_root=None, refresh: bool = False, limit: int = 4)
     from ..slim_harness.budget import TIERS, recommended_limits
     from ..slim_harness.cli import REASONING_EFFORTS
     from ..slim_harness.construction_budget import BUDGET_HOURS
+    from ..slim_harness.trial_difficulty import DEFAULT_DIFFICULTY_SELECTION, DIFFICULTY_PROFILES
     workspace = Path(workspace).resolve()
     try:
         check_workspace(workspace, runs_root)
@@ -251,6 +252,12 @@ def options(workspace, *, runs_root=None, refresh: bool = False, limit: int = 4)
                    "simulation_timeout_seconds": recommended_limits(tier.name)[1],
                    "max_tasks": tier.max_tasks_per_design, "max_parts": tier.max_parts} for tier in TIERS.values()],
         "default_tier": "high",
+        "task_difficulties": [
+            {"id": "auto", "min_trials": 1, "max_trials": 5, "trial_count_label": "1 / 2-3 / 3-5",
+             "label_zh": "自动划分（默认）", "label_en": "Auto (default)"},
+            *(profile.as_dict() for profile in DIFFICULTY_PROFILES.values()),
+        ],
+        "default_task_difficulty": DEFAULT_DIFFICULTY_SELECTION,
         "budget_hours": list(BUDGET_HOURS),
         "simulation_timeouts": list(SIMULATION_TIMEOUTS),
         "reviewer": {"default_provider": "codex", "default_reasoning": "medium", "applies_to": ["codex", "cursor"]},
@@ -287,12 +294,18 @@ def _name(body: dict, key: str):
     return value
 
 
+def classify_task(task: str) -> dict:
+    from ..slim_harness.trial_difficulty import classify_task_difficulty
+    return classify_task_difficulty(task)
+
+
 def validate(workspace, body: dict, *, runs_root=None) -> dict:
     """Normalize one free-creation request with the same rules as slim_harness modes/cli."""
     from ..slim_harness import modes
     from ..slim_harness.budget import TIERS
     from ..slim_harness.cli import REASONING_EFFORTS
     from ..slim_harness.construction_budget import BUDGET_HOURS
+    from ..slim_harness.trial_difficulty import DEFAULT_DIFFICULTY_SELECTION, DIFFICULTY_SELECTIONS
     from ..cold_start.worker_factory import default_worker_model
     workspace = Path(workspace).resolve()
     check_workspace(workspace, runs_root)
@@ -323,7 +336,9 @@ def validate(workspace, body: dict, *, runs_root=None) -> dict:
         "kind": "create", "project": project, "mode": mode, "task": task,
         "provider": provider, "model": _name(body, "model") or default_worker_model(provider),
         "reasoning": _choice(body, "reasoning", REASONING_EFFORTS, "high" if provider == "codex" else "medium"),
-        "tier": _choice(body, "tier", TIERS), "budget_hours": hours,
+        "tier": _choice(body, "tier", TIERS),
+        "task_difficulty": _choice(body, "task_difficulty", DIFFICULTY_SELECTIONS, DEFAULT_DIFFICULTY_SELECTION),
+        "budget_hours": hours,
         "simulation_timeout_seconds": simulation_seconds, "chrono_python": chrono,
         "reviewer_provider": _choice(body, "reviewer_provider", providers),
         "reviewer_model": _name(body, "reviewer_model"),
@@ -413,6 +428,8 @@ def spawn(workspace, request: dict, *, limit: int = 1) -> dict:
             argv += ["--tier", request["tier"]]
         # Supervised construction keeps the loop going after agent mistakes at every tier.
         argv += ["create", "--mode", request["mode"], "--project", project, "--construction"]
+        if request.get("task_difficulty") not in (None, "", "auto"):
+            argv += ["--task-difficulty", request["task_difficulty"]]
         if request.get("task") is not None:
             (directory / "task.md").write_text(request["task"], encoding="utf-8")
             argv += ["--task", str(directory / "task.md")]
@@ -748,6 +765,9 @@ def runs_overview(workspace) -> dict:
             "task": task_file.read_text(encoding="utf-8", errors="replace")[:400] if task_file.is_file() else "",
             "provider": request.get("worker_provider"), "model": request.get("model"),
             "reasoning": request.get("reasoning_effort"), "tier": request.get("tier"),
+            "task_difficulty": request.get("task_difficulty"),
+            "task_difficulty_mode": request.get("task_difficulty_mode"),
+            "trial_count_label": request.get("trial_count_label"),
             "started_at": workflow.get("started_at") or state.get("started_at"),
             "ended_at": workflow.get("ended_at") or "", "updated_at": workflow.get("updated_at") or state.get("updated_at"),
             "elapsed_seconds": workflow.get("elapsed_seconds"), "budget": _budget(project_dir),

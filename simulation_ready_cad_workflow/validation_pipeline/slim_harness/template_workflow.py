@@ -14,6 +14,7 @@ import time
 from ..mechanism.io import write_json_atomic
 from ..runtime.bounded_subprocess import run_bounded_subprocess, BoundedSubprocessError
 from . import modes
+from .trial_difficulty import reviewer_trial_guidance, trial_limits_from_mode
 from .budget import ActiveBudgetExhausted
 from .construction_budget import BudgetExhausted
 from .contracts import DeliveryError, load_model_scene
@@ -60,7 +61,7 @@ def implementation_binding():
     directory = Path(__file__).resolve().parent
     files = [directory / name for name in native_implementation_binding()]
     files += [directory / name for name in (
-        "template_workflow.py", "template_tasks.py", "audit.py", "geometry.py",
+        "template_workflow.py", "template_tasks.py", "trial_difficulty.py", "audit.py", "geometry.py",
         "physical_parts.py", "static_source_metadata.py", "print_delivery.py", "step_delivery.py")]
     files += list(Path(benchmark_templates.__file__).resolve().parent.glob("*.py"))
     return bound_files(files)
@@ -328,6 +329,7 @@ def run_revision(flow):
             "Map observations through real signals and operations, never expected outputs or substitute mechanics. "
             "Keep binding dependencies in the binding directory. "
             + ("Review the newly authored template for prompt coverage, operations and checks; report concrete template defects. "
+               + reviewer_trial_guidance(trial_limits_from_mode(config))
                if config["mode"] == "free" else "The selected task template is fixed; do not rewrite it. ")
             + "The constructor owns difficulty and parameter decisions. Implement requested parameter values; "
             "record disagreement as advice, not a veto. Technical binding errors should be repaired in the binding. "
@@ -374,10 +376,22 @@ def run_revision(flow):
                 if not plan["trials"]:
                     return finish("NEEDS_REVISION", ["Template plan declares no trials"])
                 if config["mode"] == "free":
-                    # A free-creation template is author-declared, so its trial count follows the selected test limit.
-                    maximum = flow.construction.snapshot()["config"]["max_tests"] if flow.construction else (flow.tier.max_tasks_per_design if flow.tier else 5)
-                    if len(plan["trials"]) > maximum:
-                        return finish("NEEDS_REVISION", ["Template exceeds the selected test limit"])
+                    # A free-creation template is author-declared, so its trial count follows task difficulty (or legacy cap).
+                    fallback_max = flow.construction.snapshot()["config"]["max_tests"] if flow.construction else (flow.tier.max_tasks_per_design if flow.tier else 5)
+                    limits = trial_limits_from_mode(config, fallback_max=fallback_max)
+                    trial_count = len(plan["trials"])
+                    if trial_count < limits["min_trials"]:
+                        return finish("NEEDS_REVISION", [
+                            f"Template declares {trial_count} trial(s), below the required minimum {limits['min_trials']} "
+                            f"for task difficulty '{limits['difficulty']}' (expected {limits['trial_count_label']})."
+                        ])
+                    if trial_count > limits["max_trials"]:
+                        if limits["legacy"]:
+                            return finish("NEEDS_REVISION", ["Template exceeds the selected test limit"])
+                        return finish("NEEDS_REVISION", [
+                            f"Template exceeds the selected test limit: declares {trial_count} trial(s), above maximum "
+                            f"{limits['max_trials']} for task difficulty '{limits['difficulty']}' (expected {limits['trial_count_label']})."
+                        ])
                 command("precheck", {**request, "prepared": str(prepared_file),
                                       "output": str(attempt / "binding_checks" / f"fill{filling+1:02d}"),
                                       "step_s": min(.001, float(getattr(flow, "physics_max_step_seconds", .001)))},
@@ -564,6 +578,10 @@ def publication_valid(value, run):
         rows = value.get("tests", [])
         if [row["test_id"] for row in rows] != [trial["id"] for trial in plan["trials"]] or not rows:
             return False
+        if config.get("mode") == "free":
+            limits = trial_limits_from_mode(config, fallback_max=max(len(rows), 5))
+            if not limits["legacy"] and not (limits["min_trials"] <= len(plan["trials"]) <= limits["max_trials"]):
+                return False
         prepared = read(local_path(value["prepared_file"]))
         if not read(attempt / "initial-geometry-audit.json").get("passed"):
             return False

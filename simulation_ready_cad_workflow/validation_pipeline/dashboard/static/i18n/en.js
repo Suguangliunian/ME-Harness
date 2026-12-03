@@ -2080,7 +2080,16 @@
  "{0}失败": "{0} failed",
  "运行命令：{0}": "Run command: {0}",
  "消息：{0}": "Message: {0}",
- "执行错误：{0}": "Execution error: {0}"
+ "执行错误：{0}": "Execution error: {0}",
+ "任务难度（测试工况数）": "Task difficulty (trial count)",
+ "自动划分（默认：简单 1 / 中等 2–3 / 困难 3–5）": "Auto (default: simple 1 / medium 2–3 / hard 3–5)",
+ "简单（1 个工况）": "Simple (1 trial)",
+ "中等（2–3 个工况）": "Medium (2–3 trials)",
+ "困难（3–5 个工况）": "Hard (3–5 trials)",
+ "手动选择：简单任务固定提出 1 个测试工况。": "Manual: simple task requires exactly 1 test trial.",
+ "手动选择：中等任务提出 2–3 个测试工况。": "Manual: medium task requires 2–3 test trials.",
+ "手动选择：困难任务提出 3–5 个测试工况。": "Manual: hard task requires 3–5 test trials.",
+ "默认按任务难度自动划分工况数：简单 1 个 · 中等 2–3 个 · 困难 3–5 个；也可手动选择。": "Auto-allocates trials by task difficulty: simple 1 · medium 2–3 · hard 3–5; manual override supported."
 }/* END CATALOG */;
   var store = root.QUEST_I18N_CATALOGS = root.QUEST_I18N_CATALOGS || {};
   store.en = catalog;

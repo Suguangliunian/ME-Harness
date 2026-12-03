@@ -106,9 +106,15 @@ def policy_prompt(project):
         'Write no Harness PASS or completion receipt yourself. The Harness always emits completion_summary.json/md.\n'
     )
     notes = review_notes(project)
-    from .modes import settings as mode_settings
+    from .modes import settings as mode_settings, trial_limits as mode_trial_limits
     if mode_settings(project):
-        prompt += ('\nIn template modes, any scene.tests are construction diagnostics only. '
+        limits = mode_trial_limits(project, fallback_max=config["max_tests"])
+        range_note = (
+            f'Formal task_template.py must declare {limits["trial_count_label"]} trial(s) '
+            f'(task difficulty: {limits["difficulty"]}, {limits["selection_mode"]}). '
+            if not limits["legacy"] else ''
+        )
+        prompt += ('\nIn template modes, any scene.tests are construction diagnostics only. ' + range_note +
                    'The Harness reviewer fills the formal task-template binding. Request formal difficulty '
                    'changes through template_adjustment.json; do not fill your own binding or modify public templates.\n')
     if notes:

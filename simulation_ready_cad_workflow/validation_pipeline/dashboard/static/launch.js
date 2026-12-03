@@ -6,6 +6,13 @@
   const token = new URLSearchParams(location.hash.slice(1)).get("human") || "";
   const PROVIDERS = { codex: "Codex CLI", codex_app: "Codex App", anthropic: "Anthropic API", claude_code: "Claude Code", cursor: "Cursor", kimi: "Kimi" };
   const TIERS = { light: "轻量", medium: "标准", high: "完整" };
+  const DIFFICULTIES = {
+    auto: "自动划分（默认：简单 1 / 中等 2–3 / 困难 3–5）",
+    simple: "简单（1 个工况）",
+    medium: "中等（2–3 个工况）",
+    hard: "困难（3–5 个工况）",
+  };
+  const DIFFICULTY_SHORT = { simple: "简单", medium: "中等", hard: "困难" };
   const CHECKS = {
     cad_python: ["CAD Python", "需要能导入 build123d、OCP 和 trimesh。按 CAD_TOOLCHAIN.md 安装 CAD 环境，并用 SIMREADY_CAD_PYTHON 指向它。"],
     chrono_python: ["Chrono Python", "需要能导入 pychrono。安装 PyChrono 环境后设置 SIMREADY_PYCHRONO_EXECUTABLE，或在高级选项中填写 Chrono Python。"],
@@ -41,6 +48,7 @@
   const i18n = window.i18n || { toggleMarkup: () => "" };
   let options = null;
   let checksTimer = null;
+  let classifyTimer = null;
 
   function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -166,6 +174,9 @@
             <label class="launch-field"><span>模型</span><input name="model" value="${esc(provider.default_model)}" list="launch-models" autocomplete="off" spellcheck="false"><datalist id="launch-models">${modelOptions(provider.id)}</datalist><small>可从列表选择，也可填写其他模型 ID。</small></label>
             <label class="launch-field"><span>推理强度</span><select name="reasoning">${choice(reasoning, provider.default_reasoning)}</select></label>
           </section>
+          <section class="launch-section">
+            <label class="launch-field"><span>任务难度（测试工况数）</span><select name="task_difficulty">${choice((options.task_difficulties || [{ id: "auto" }, { id: "simple" }, { id: "medium" }, { id: "hard" }]).map((item) => [item.id, DIFFICULTIES[item.id] || item.label_zh || item.id]), options.default_task_difficulty || "auto")}</select><small data-difficulty-note>${esc(difficultyNote(options.default_task_difficulty || "auto"))}</small></label>
+          </section>
           <section class="launch-section launch-grid">
             <label class="launch-field"><span>预算档位</span><select name="tier">${choice((options.tiers || []).map((item) => [item.id, TIERS[item.id] || item.id]), options.default_tier)}</select><small data-tier-note>${tier ? esc(tierNote(tier)) : ""}</small></label>
             <label class="launch-field"><span>总运行时长上限</span><select name="budget_hours">${hourOptions(tier)}</select><small>Agent 的有效工作时间，不含仿真；用完后保留已有结果。</small></label>
@@ -214,7 +225,50 @@
   }
 
   function tierNote(tier) {
-    return `每版最多 ${tier.max_tasks} 项测试 · 最多 ${tier.max_parts} 个零件`;
+    return `最多 ${tier.max_parts} 个零件 · 测试工况数按任务难度划分`;
+  }
+
+  function difficultyNote(selected, preview) {
+    if (selected === "simple") return "手动选择：简单任务固定提出 1 个测试工况。";
+    if (selected === "medium") return "手动选择：中等任务提出 2–3 个测试工况。";
+    if (selected === "hard") return "手动选择：困难任务提出 3–5 个测试工况。";
+    if (preview && preview.difficulty) {
+      const label = DIFFICULTY_SHORT[preview.difficulty] || preview.difficulty;
+      return `自动判定：${label}（${preview.trial_count_label} 个工况）· 可随时改为手动选择。`;
+    }
+    return "默认按任务难度自动划分工况数：简单 1 个 · 中等 2–3 个 · 困难 3–5 个；也可手动选择。";
+  }
+
+  async function refreshDifficultyPreview() {
+    const selected = value("task_difficulty") || "auto";
+    const note = root.querySelector("[data-difficulty-note]");
+    if (!note) return;
+    if (selected !== "auto") {
+      note.textContent = difficultyNote(selected);
+      return;
+    }
+    const text = String(field("task")?.value || "").trim();
+    if (!text || !token) {
+      note.textContent = difficultyNote("auto");
+      return;
+    }
+    try {
+      const result = await api("/launch/classify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Human-Decision-Capability": token },
+        body: JSON.stringify({ task: text }),
+      });
+      if ((value("task_difficulty") || "auto") === "auto") {
+        note.textContent = difficultyNote("auto", result);
+      }
+    } catch (_error) {
+      note.textContent = difficultyNote("auto");
+    }
+  }
+
+  function scheduleDifficultyPreview() {
+    clearTimeout(classifyTimer);
+    classifyTimer = setTimeout(refreshDifficultyPreview, 250);
   }
 
   function updateChecks() {
@@ -239,7 +293,7 @@
   }
 
   function requestBody() {
-    const body = { mode: "free", project: value("project"), provider: value("provider"), model: value("model"), reasoning: value("reasoning"), tier: value("tier"), task: field("task").value };
+    const body = { mode: "free", project: value("project"), provider: value("provider"), model: value("model"), reasoning: value("reasoning"), tier: value("tier"), task_difficulty: value("task_difficulty") || "auto", task: field("task").value };
     if (value("budget_hours")) body.budget_hours = Number(value("budget_hours"));
     if (value("simulation_timeout_seconds")) body.simulation_timeout_seconds = Number(value("simulation_timeout_seconds"));
     for (const name of ["chrono_python", "reviewer_provider", "reviewer_model", "reviewer_reasoning"]) if (value(name)) body[name] = value(name);
@@ -293,6 +347,12 @@
       }
       updateChecks();
     });
+    field("task_difficulty").addEventListener("change", () => {
+      refreshDifficultyPreview();
+    });
+    field("task").addEventListener("input", () => {
+      scheduleDifficultyPreview();
+    });
     field("tier").addEventListener("change", () => {
       const tier = (options.tiers || []).find((item) => item.id === value("tier"));
       root.querySelector("[data-tier-note]").textContent = tier ? tierNote(tier) : "";
@@ -303,13 +363,13 @@
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => { field("task").value = String(reader.result || ""); };
+      reader.onload = () => { field("task").value = String(reader.result || ""); refreshDifficultyPreview(); };
       reader.readAsText(file, "utf-8");
       event.target.value = "";
     });
     root.querySelector("[data-example]")?.addEventListener("change", (event) => {
       const example = (options.examples || [])[Number(event.target.value)];
-      if (example) field("task").value = example.text;
+      if (example) { field("task").value = example.text; refreshDifficultyPreview(); }
       event.target.value = "";
     });
   }

@@ -996,9 +996,17 @@ class BudgetedWorker:
                        "Do not shrink the design to an ordinary medium 2-test / 15-part cap.")
         else:
             usual={"light":"up to 10", "medium":"usually 10-15", "high":"usually 15-20"}.get(tier.name,str(tier.max_parts))
+            from .modes import trial_limits as mode_trial_limits
+            limits=mode_trial_limits(self.budget.project,fallback_max=tier.max_tasks_per_design)
+            if not limits["legacy"]:
+                test_phrase=(f"exactly {limits['min_trials']} formal template trial (difficulty: {limits['difficulty']})"
+                             if limits["min_trials"] == limits["max_trials"]
+                             else f"{limits['min_trials']}-{limits['max_trials']} formal template trials (difficulty: {limits['difficulty']})")
+            else:
+                test_phrase=f"at most {tier.max_tasks_per_design} declared tests"
             prompt += (f"\nPROJECT BUDGET: {total_limit:g} active seconds total; "
                        f"each physical simulation at most {tier.simulation_timeout_seconds:g}s wall; "
-                       f"at most {tier.max_tasks_per_design} declared tests and {tier.max_parts} parts ({usual}). "
+                       f"{test_phrase} and at most {tier.max_parts} parts ({usual}). "
                        "The part range describes intended scale, not a minimum requiring filler parts. "
                        "Never remove required tests or change frozen criteria to fit a limit; report a scope conflict."+grant_note)
         from .test_coverage import reserve_seconds

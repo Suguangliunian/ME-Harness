@@ -88,7 +88,7 @@ maintenance_routes = import_module(f"{__package__}.maintenance_routes") if _pres
 TEAM_LIBRARY = _present(f"{_PIPELINE}.hf_sync", f"{_PIPELINE}.hf_sync.client")
 _LAUNCH_GET_ROUTES = frozenset({"/launch", "/api/launch/options", "/api/launch/status"})
 _LAUNCH_POST_ROUTES = frozenset({"/api/launch", "/api/launch/stop", "/api/launch/resume",
-                                 "/api/launch/queue", "/api/launch/queue/cancel"})
+                                 "/api/launch/queue", "/api/launch/queue/cancel", "/api/launch/classify"})
 QUEUE_POLL_SECONDS = 5.0
 _RUNS_OVERVIEW_TTL_SECONDS = 1.5
 
@@ -1893,6 +1893,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             elif parsed.path == "/api/launch/queue":
                 # The scheduler thread starts it within QUEUE_POLL_SECONDS once nothing else runs.
                 value = launcher.enqueue(workspace, body, runs_root=self.server.runs_root)
+            elif parsed.path == "/api/launch/classify":
+                if set(body) - {"task"}:
+                    raise launcher.LaunchError("LAUNCH_FIELD_UNKNOWN", "send only task")
+                task_text = body.get("task", "")
+                if not isinstance(task_text, str):
+                    raise launcher.LaunchError("LAUNCH_FIELD_INVALID", "task must be a string")
+                value = launcher.classify_task(task_text)
+                self._send_json(value)
+                return
             elif parsed.path == "/api/launch/queue/cancel":
                 if set(body) != {"id"}:
                     raise launcher.LaunchError("LAUNCH_FIELD_UNKNOWN", "send only the queue entry id")

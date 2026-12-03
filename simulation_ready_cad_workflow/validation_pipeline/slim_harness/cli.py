@@ -100,7 +100,7 @@ def _tier_name(tier):
 
 
 @after_run
-def start(workspace,project_id,task=None,*,title=None,scene_path=None,executable="codex",experiment_path=None,worker_provider="codex",model=None,tier=None,task_adjustable=False,reasoning=None,reasoning_effort=None,budget_config=None,chrono_python=None,construction=None,mode=None,reviewer_provider=None,reviewer_model=None,reviewer_executable=None,reviewer_reasoning=None,feedback_mode="full",author_visual_policy="full",context_window=None,reviewer_context_window=None):
+def start(workspace,project_id,task=None,*,title=None,scene_path=None,executable="codex",experiment_path=None,worker_provider="codex",model=None,tier=None,task_adjustable=False,reasoning=None,reasoning_effort=None,budget_config=None,chrono_python=None,construction=None,mode=None,task_difficulty=None,max_tests_override=None,reviewer_provider=None,reviewer_model=None,reviewer_executable=None,reviewer_reasoning=None,feedback_mode="full",author_visual_policy="full",context_window=None,reviewer_context_window=None):
     from ..benchmark_sandbox.visual_policy import validate as validate_visual_policy, WORKER_NO_VISUALS
     author_visual_policy=validate_visual_policy(author_visual_policy)
     if author_visual_policy == WORKER_NO_VISUALS and normalize_worker_provider(worker_provider) != "codex":
@@ -111,10 +111,13 @@ def start(workspace,project_id,task=None,*,title=None,scene_path=None,executable
         raise ValueError("worker_no_visuals_v1 requires the formal sandbox; this installation runs locally")
     workspace=Path(workspace).resolve()
     from . import modes
-    mode_configuration=modes.configure(mode) if mode else None
-    if mode_configuration and (experiment_path or task_adjustable):
+    if mode:
+        modes.configure(mode)
+    if mode and (experiment_path or task_adjustable):
         raise ValueError("Free creation owns task adaptation; do not combine it with --experiment/--adjustable")
     task=modes.resolve_task(task)
+    mode_configuration=(modes.configure(mode,task_text=task,task_difficulty=task_difficulty,
+                                        max_tests_override=max_tests_override) if mode else None)
     if reasoning_effort is not None:
         reasoning=reasoning_effort
     if reasoning is not None and reasoning not in REASONING_EFFORTS:
@@ -143,9 +146,12 @@ def start(workspace,project_id,task=None,*,title=None,scene_path=None,executable
         from .construction_budget import BudgetConfig, initialize_budget
         from .budget import get_tier
         selected=get_tier(_tier_name(tier) or "high")
-        ledger=budget_config if budget_config is not None else (BudgetConfig(hours=1) if light_closeout and not building else
+        default_test_cap=(mode_configuration["max_trials"]
+                          if mode_configuration and "max_trials" in mode_configuration
+                          else selected.max_tasks_per_design)
+        ledger=budget_config if budget_config is not None else (BudgetConfig(hours=1,max_tasks=default_test_cap,max_tests=default_test_cap) if light_closeout and not building else
             BudgetConfig(hours=int(selected.active_budget_seconds/3600),simulation_timeout_seconds=selected.simulation_timeout_seconds,
-                         max_tasks=selected.max_tasks_per_design,max_tests=selected.max_tasks_per_design))
+                         max_tasks=default_test_cap,max_tests=default_test_cap))
         initialize_budget(project,ledger)
     state=json.loads((project/"workflow.json").read_text(encoding="utf-8"))
     state.update(stop_reason="",complete_instance_pass=False)
@@ -153,7 +159,11 @@ def start(workspace,project_id,task=None,*,title=None,scene_path=None,executable
     state["request"]["delivery_mode"]="submit" if scene_path is not None else "create"
     state["request"]["task_adjustable"]=bool(task_adjustable)
     state["request"]["construction"]=bool(building)
-    if mode_configuration:state["request"]["mode"]=mode
+    if mode_configuration:
+        state["request"]["mode"]=mode
+        for key in ("task_difficulty_mode","task_difficulty","min_trials","max_trials","trial_count_label"):
+            if key in mode_configuration:
+                state["request"][key]=mode_configuration[key]
     if building:state["request"]["tier"]=_tier_name(tier) or "high"
     worker_provider=normalize_worker_provider(worker_provider)
     effective_model=model or state["request"].get("model") or default_worker_model(worker_provider)
@@ -387,6 +397,10 @@ def main(argv=None):
         command.add_argument("--project",required=True)
         command.add_argument("--title")
         command.add_argument("--mode",choices=("free",),help="Construction mode; free creation is the only mode and the default for create/submit")
+        from .trial_difficulty import DIFFICULTY_SELECTIONS, DEFAULT_DIFFICULTY_SELECTION
+        command.add_argument("--task-difficulty","--difficulty",dest="task_difficulty",choices=DIFFICULTY_SELECTIONS,
+                             default=DEFAULT_DIFFICULTY_SELECTION,
+                             help="Task difficulty for free-mode trial count allocation: auto (default, classify from task), simple (1), medium (2-3), hard (3-5)")
         command.add_argument("--reviewer-provider",choices=list(WORKER_PROVIDERS))
         command.add_argument("--reviewer-model")
         command.add_argument("--reviewer-context-window", type=int, default=None)
@@ -510,13 +524,18 @@ def main(argv=None):
         selected_tier=args.tier or "high"
         selected=get_tier(selected_tier)
         hours,simulation_seconds=recommended_limits(selected_tier)
+        resolved_max_tests=args.max_tests or selected.max_tasks_per_design
+        if mode == "free":
+            from .trial_difficulty import resolve_trial_policy
+            difficulty_policy=resolve_trial_policy(task,args.task_difficulty,max_tests_override=args.max_tests)
+            resolved_max_tests=difficulty_policy["max_trials"]
         config=BudgetConfig(hours=args.budget_hours or hours,
             simulation_timeout_seconds=args.simulation_timeout if args.simulation_timeout is not None else simulation_seconds,
-            max_tests=args.max_tests or selected.max_tasks_per_design,max_tasks=args.max_tasks or selected.max_tasks_per_design,
+            max_tests=resolved_max_tests,max_tasks=args.max_tasks or resolved_max_tests,
             max_geometry_units=args.max_geometry_units or 2048,
             max_geometry_units_per_body=args.max_geometry_units_per_body or 128,
             audit_timeout_seconds=args.audit_timeout if args.audit_timeout is not None else 600)
-        result=start(args.workspace,args.project,task,title=args.title,scene_path=getattr(args,"scene",None),executable=args.codex,experiment_path=args.experiment,worker_provider=args.worker_provider,model=args.model,tier=selected_tier,task_adjustable=args.adjustable,reasoning=args.reasoning,reasoning_effort=args.reasoning_effort,budget_config=config,chrono_python=args.chrono_python,construction=args.construction,mode=mode,reviewer_provider=args.reviewer_provider,reviewer_model=args.reviewer_model,reviewer_executable=args.reviewer_executable,reviewer_reasoning=args.reviewer_reasoning,feedback_mode=args.feedback_mode,author_visual_policy=args.author_visual_policy,context_window=args.context_window,reviewer_context_window=args.reviewer_context_window)
+        result=start(args.workspace,args.project,task,title=args.title,scene_path=getattr(args,"scene",None),executable=args.codex,experiment_path=args.experiment,worker_provider=args.worker_provider,model=args.model,tier=selected_tier,task_adjustable=args.adjustable,reasoning=args.reasoning,reasoning_effort=args.reasoning_effort,budget_config=config,chrono_python=args.chrono_python,construction=args.construction,mode=mode,task_difficulty=args.task_difficulty if mode == "free" else None,max_tests_override=args.max_tests,reviewer_provider=args.reviewer_provider,reviewer_model=args.reviewer_model,reviewer_executable=args.reviewer_executable,reviewer_reasoning=args.reviewer_reasoning,feedback_mode=args.feedback_mode,author_visual_policy=args.author_visual_policy,context_window=args.context_window,reviewer_context_window=args.reviewer_context_window)
     print(json.dumps({"status":result.get("status"),"issues":result.get("issues",[]),"attempt":result.get("attempt"),
                       "budget_timing":result.get("budget_timing"),"pending_tests":result.get("pending_tests")},ensure_ascii=False))
     return 0 if result.get("status") in {"PASS","READY","ready","RUNNING","ACTIVE_BUDGET_EXHAUSTED","BUDGET_EXHAUSTED"} else 2
