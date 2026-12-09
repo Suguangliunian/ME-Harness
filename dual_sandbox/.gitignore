@@ -1,0 +1,11 @@
+vaults/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+config/sandbox.local.toml
+config/providers.toml
+config/credentials/gen/*
+!config/credentials/gen/.gitkeep
+config/credentials/eval/*
+!config/credentials/eval/.gitkeep

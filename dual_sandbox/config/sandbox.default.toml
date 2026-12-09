@@ -1,0 +1,63 @@
+[paths]
+harness = ".."
+cad_env = "/personal_fast_storage/funcad-runtime/mamba/envs/funcad-cad"
+chrono_env = "/personal_fast_storage/funcad-runtime/mamba/envs/funcad-chrono"
+node_env = "/personal_fast_storage/funcad-runtime/mamba/envs/funcad-node"
+vaults = "./vaults"
+credentials_dir = "./config/credentials"
+
+[runtime]
+# eval_backend: "docker" (recommended on A100 with Docker Engine)
+eval_backend = "docker"
+# gen_backend: "docker" (local single-host Docker) | "remote-ssh-bwrap" (Pro6000 remote generation via bwrap+jail)
+gen_backend = "docker"
+gen_image = "funcad-gen:v1"
+eval_image = "funcad-eval:v1"
+gen_net = "funcad-gen-net"
+eval_net = "funcad-eval-net"
+gen_subnet = "192.168.210.0/24"
+gen_gateway = "192.168.210.1"
+eval_subnet = "192.168.211.0/24"
+eval_gateway = "192.168.211.1"
+# Auto-detect Docker userns-remap offset when set to -1 (165536 on A100, 0 on standard Docker)
+docker_userns_offset = -1
+
+[remote_gen]
+enabled = false
+host = ""
+port = 22
+user = "root"
+ssh_key = ""
+known_hosts = ""
+remote_work_root = "/personal_fast_storage/funcad-gen-worker"
+cad_env = "/personal_fast_storage/funcad-runtime/mamba/envs/funcad-cad"
+chrono_env = "/personal_fast_storage/funcad-runtime/mamba/envs/funcad-chrono"
+node_env = "/personal_fast_storage/funcad-runtime/mamba/envs/funcad-node"
+upstream_proxy = ""
+
+[uids]
+gen = 20001
+eval_compute = 20002
+eval_reviewer = 20003
+
+[limits]
+cpus = 4.0
+memory = "16g"
+pids_limit = 512
+address_space_gib = 64
+nproc = 4096
+file_size_gib = 8
+gen_timeout_s = 3600
+eval_timeout_s = 3600
+reviewer_timeout_s = 1200
+
+[egress]
+allowed_domains = [
+  "api.openai.com",
+  "chatgpt.com",
+  "api.anthropic.com",
+  "api.moonshot.cn",
+  "api.kimi.com",
+]
+allowed_ports = [443]
+upstream_proxy = ""

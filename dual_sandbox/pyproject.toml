@@ -1,0 +1,13 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "funcad-dual-sandbox"
+version = "0.1.0"
+description = "Dual-sandbox generation/evaluation isolation control plane for ME-Harness (FunCAD-Harness + funcad_scoring)"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+funcad-sandbox = "funcad_sandbox.__main__:main"

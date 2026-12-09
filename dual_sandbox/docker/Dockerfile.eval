@@ -1,0 +1,28 @@
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONNOUSERSITE=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    SIMREADY_CONTAINER_ISOLATION=1 \
+    SIMREADY_RENDER_LANG=en \
+    QT_QPA_PLATFORM=offscreen \
+    MPLBACKEND=Agg \
+    HOME=/sandbox_home
+
+RUN apt-get update -qq && \
+    apt-get install -y --no-install-recommends \
+      ca-certificates curl git \
+      libexpat1 libfontconfig1 libfreetype6 libgl1 libglib2.0-0 \
+      libglu1-mesa libgomp1 libice6 libsm6 libx11-6 libxext6 \
+      libxi6 libxkbcommon0 libxmu6 libxrender1 && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd -g 20002 eval_compute && \
+    useradd -u 20002 -g 20002 -M -d /sandbox_home -s /bin/bash eval_compute && \
+    groupadd -g 20003 eval_reviewer && \
+    useradd -u 20003 -g 20003 -M -d /sandbox_home -s /bin/bash eval_reviewer && \
+    mkdir -p /opt/funcad-release /opt/entrypoints /eval_workspace /eval_ipc /handoff /sandbox_home && \
+    chmod 0755 /opt/funcad-release /opt/entrypoints /eval_workspace /eval_ipc /handoff
+
+USER 20002:20002
+WORKDIR /eval_workspace

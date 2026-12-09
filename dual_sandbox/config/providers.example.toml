@@ -1,0 +1,13 @@
+[author]
+provider = "codex"          # codex | claude_code | kimi | deterministic
+model = "gpt-6-astra"
+reasoning = "high"
+# Place credentials only in config/credentials/gen/ (never shared with eval)
+api_key_file = "gen/openai_api_key.txt"
+
+[reviewer]
+provider = "codex"          # codex | claude_code | kimi | deterministic
+model = "gpt-6-astra"
+reasoning = "medium"
+# Place credentials only in config/credentials/eval/ (never shared with gen)
+api_key_file = "eval/openai_api_key.txt"
