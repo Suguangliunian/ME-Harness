@@ -10,3 +10,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 node_modules/
+
+# V5 optional local inputs and generated experiment outputs (never publish)
+v5_vehiclecad/_external_data/
+v5_vehiclecad/harness_sys/_ablation_work/

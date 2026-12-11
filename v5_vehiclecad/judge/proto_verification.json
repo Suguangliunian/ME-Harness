@@ -1,0 +1,4555 @@
+{
+  "schema_version": "v5_open_judge_proto_1.1",
+  "verification_boundary": "simulation_only",
+  "deterministic": true,
+  "honest_scope_statement": "Mathematical prototype verification over 12 constructed synthetic engineering fixtures (simulation_only). Tests scoring-rule routing and mathematical invariants conditional on supplied judge-adapter measurements; no real CAD kernel or FEA binary is invoked here.",
+  "single_hv_caveat": "Single-solution normalized hypervolume depends on the preregistered contract reference point (hard_cap) and lower_bound scaling, and collapses to 0.0 on reference faces (f_j == hard_cap). It is a monotone reference strictly inside the reference box under a fixed frozen contract and must NEVER serve as a cross-task 0-100 universal scalar score.",
+  "contract": {
+    "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+    "version": "5.1.0-proto",
+    "description": "Composite automotive T2+T4 open-manifold mount contract combining B31 BB1 socket insertion, neighbor clearance, dual-load FEA, signed/joint ECO port response, and obligation-bound (mass, displacement) minimization.",
+    "allow_empty_obligations": false,
+    "required_states": [
+      {
+        "state_id": "nominal",
+        "kind": "nominal",
+        "required": true
+      },
+      {
+        "state_id": "single_pos_z",
+        "kind": "single_change",
+        "required": true
+      },
+      {
+        "state_id": "single_neg_z",
+        "kind": "single_change",
+        "required": true
+      },
+      {
+        "state_id": "joint_coupled",
+        "kind": "joint_duty",
+        "required": true
+      }
+    ],
+    "discrete_gates": {
+      "require_syntax_interface": true,
+      "require_valid_watertight_topology": true,
+      "require_anti_coord_smuggling": true,
+      "require_anti_dead_param": true,
+      "require_anti_affine_scaling": true
+    },
+    "required_obligations": [
+      {
+        "semantic_id": "socket_interference_bb1",
+        "state_id": "nominal",
+        "milestone": "2_NOMINAL_FIT",
+        "port_group": "bb1_socket",
+        "unit": "mm^3",
+        "quantity_kind": "volume",
+        "physical_domain": [
+          0.0,
+          "+inf"
+        ],
+        "admissible_interval": [
+          "-inf",
+          0.25
+        ],
+        "physical_scale": 5991.645508926454,
+        "applicable": true,
+        "description": "B31 BB1 wrench insertion swept cylinder obstruction (R=8 mm, L=29.8 mm)"
+      },
+      {
+        "semantic_id": "neighbor_clearance_min",
+        "state_id": "nominal",
+        "milestone": "2_NOMINAL_FIT",
+        "port_group": "neighbor_envelope",
+        "unit": "mm",
+        "quantity_kind": "length",
+        "physical_domain": [
+          0.0,
+          "+inf"
+        ],
+        "admissible_interval": [
+          2.0,
+          "+inf"
+        ],
+        "physical_scale": 2.0,
+        "applicable": true,
+        "description": "Minimum Euclidean clearance to adjacent chassis neighbor shell"
+      },
+      {
+        "semantic_id": "fea_p99_von_mises",
+        "state_id": "nominal",
+        "milestone": "3_NOMINAL_FUNCTION",
+        "port_group": "structural_duty",
+        "unit": "MPa",
+        "quantity_kind": "stress",
+        "physical_domain": [
+          0.0,
+          "+inf"
+        ],
+        "admissible_interval": [
+          "-inf",
+          250.0
+        ],
+        "physical_scale": 250.0,
+        "applicable": true,
+        "description": "Nominal dual-load P99 von Mises stress cap"
+      },
+      {
+        "semantic_id": "worst_mass_cap",
+        "state_id": "nominal",
+        "milestone": "3_NOMINAL_FUNCTION",
+        "port_group": "mass_budget",
+        "unit": "kg",
+        "quantity_kind": "mass",
+        "physical_domain": [
+          0.0,
+          "+inf"
+        ],
+        "admissible_interval": [
+          "-inf",
+          0.62
+        ],
+        "physical_scale": 0.62,
+        "applicable": true,
+        "description": "Worst-state structural mass hard cap"
+      },
+      {
+        "semantic_id": "worst_disp_cap",
+        "state_id": "nominal",
+        "milestone": "3_NOMINAL_FUNCTION",
+        "port_group": "stiffness_duty",
+        "unit": "mm",
+        "quantity_kind": "displacement",
+        "physical_domain": [
+          0.0,
+          "+inf"
+        ],
+        "admissible_interval": [
+          "-inf",
+          1.5
+        ],
+        "physical_scale": 1.5,
+        "applicable": true,
+        "description": "Worst-state load-patch displacement hard cap"
+      },
+      {
+        "semantic_id": "eco_local_port_response",
+        "state_id": "single_pos_z",
+        "milestone": "4_SINGLE_CHANGES",
+        "port_group": "eco_single_z",
+        "unit": "mm",
+        "quantity_kind": "length",
+        "physical_domain": [
+          "-inf",
+          "+inf"
+        ],
+        "admissible_interval": [
+          9.5,
+          10.5
+        ],
+        "physical_scale": 0.5,
+        "applicable": true,
+        "description": "Signed local active-port response for +10 mm Z command (tol +/-0.50 mm)"
+      },
+      {
+        "semantic_id": "socket_interference_bb1",
+        "state_id": "single_pos_z",
+        "milestone": "4_SINGLE_CHANGES",
+        "port_group": "bb1_socket",
+        "unit": "mm^3",
+        "quantity_kind": "volume",
+        "physical_domain": [
+          0.0,
+          "+inf"
+        ],
+        "admissible_interval": [
+          "-inf",
+          0.25
+        ],
+        "physical_scale": 5991.645508926454,
+        "applicable": true,
+        "description": "BB1 wrench socket access under +10 mm Z single edit"
+      },
+      {
+        "semantic_id": "eco_local_port_response",
+        "state_id": "single_neg_z",
+        "milestone": "4_SINGLE_CHANGES",
+        "port_group": "eco_single_z",
+        "unit": "mm",
+        "quantity_kind": "length",
+        "physical_domain": [
+          "-inf",
+          "+inf"
+        ],
+        "admissible_interval": [
+          -10.5,
+          -9.5
+        ],
+        "physical_scale": 0.5,
+        "applicable": true,
+        "description": "Signed local active-port response for -10 mm Z command (tol +/-0.50 mm)"
+      },
+      {
+        "semantic_id": "socket_interference_bb1",
+        "state_id": "single_neg_z",
+        "milestone": "4_SINGLE_CHANGES",
+        "port_group": "bb1_socket",
+        "unit": "mm^3",
+        "quantity_kind": "volume",
+        "physical_domain": [
+          0.0,
+          "+inf"
+        ],
+        "admissible_interval": [
+          "-inf",
+          0.25
+        ],
+        "physical_scale": 5991.645508926454,
+        "applicable": true,
+        "description": "BB1 wrench socket access under -10 mm Z single edit"
+      },
+      {
+        "semantic_id": "eco_joint_port_drift",
+        "state_id": "joint_coupled",
+        "milestone": "5_JOINT_DUTY",
+        "port_group": "eco_joint",
+        "unit": "mm",
+        "quantity_kind": "length",
+        "physical_domain": [
+          0.0,
+          "+inf"
+        ],
+        "admissible_interval": [
+          "-inf",
+          0.5
+        ],
+        "physical_scale": 0.5,
+        "applicable": true,
+        "description": "Joint coupled ECO port positioning residual magnitude (tol 0.50 mm)"
+      },
+      {
+        "semantic_id": "fea_p99_von_mises",
+        "state_id": "joint_coupled",
+        "milestone": "5_JOINT_DUTY",
+        "port_group": "structural_duty",
+        "unit": "MPa",
+        "quantity_kind": "stress",
+        "physical_domain": [
+          0.0,
+          "+inf"
+        ],
+        "admissible_interval": [
+          "-inf",
+          250.0
+        ],
+        "physical_scale": 250.0,
+        "applicable": true,
+        "description": "Joint-duty dual-load P99 von Mises stress cap"
+      }
+    ],
+    "commissioned_objectives": [
+      {
+        "objective_id": "worst_mass_kg",
+        "unit": "kg",
+        "quantity_kind": "mass",
+        "source_obligation_keys": [
+          [
+            "worst_mass_cap",
+            "nominal"
+          ]
+        ],
+        "aggregation": "single",
+        "lower_bound": 0.0,
+        "hard_cap": 0.62,
+        "indifference_eps": 0.002,
+        "description": "Minimize worst-state structural mass within hard cap 0.620 kg"
+      },
+      {
+        "objective_id": "worst_disp_mm",
+        "unit": "mm",
+        "quantity_kind": "displacement",
+        "source_obligation_keys": [
+          [
+            "worst_disp_cap",
+            "nominal"
+          ]
+        ],
+        "aggregation": "single",
+        "lower_bound": 0.0,
+        "hard_cap": 1.5,
+        "indifference_eps": 0.005,
+        "description": "Minimize worst-state max displacement within hard cap 1.50 mm"
+      }
+    ]
+  },
+  "contract_fingerprint": "0923c8e136ffcf50",
+  "scenario_count": 12,
+  "ranking_table": [
+    {
+      "display_order": 1,
+      "rank": 1,
+      "rank_tie": true,
+      "candidate_id": "C03_feasible_pareto_superior",
+      "grade_status": "GRADABLE",
+      "feasible": 1,
+      "ranking_tier": 1,
+      "ranking_tier_name": "FEASIBLE",
+      "pareto_front": 1,
+      "milestone_depth": 5,
+      "first_failed_milestone": null,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "single_normalized_hv": 0.17612903225806453,
+      "objective_values": {
+        "worst_mass_kg": 0.41,
+        "worst_disp_mm": 0.72
+      },
+      "diagnostic_gt_cd_mm": 14.2
+    },
+    {
+      "display_order": 2,
+      "rank": 1,
+      "rank_tie": true,
+      "candidate_id": "C04_feasible_pareto_tradeoff",
+      "grade_status": "GRADABLE",
+      "feasible": 1,
+      "ranking_tier": 1,
+      "ranking_tier_name": "FEASIBLE",
+      "pareto_front": 1,
+      "milestone_depth": 5,
+      "first_failed_milestone": null,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "single_normalized_hv": 0.1754838709677419,
+      "objective_values": {
+        "worst_mass_kg": 0.365,
+        "worst_disp_mm": 0.86
+      },
+      "diagnostic_gt_cd_mm": 21.7
+    },
+    {
+      "display_order": 3,
+      "rank": 3,
+      "rank_tie": true,
+      "candidate_id": "C02_alt_topo_witness2",
+      "grade_status": "GRADABLE",
+      "feasible": 1,
+      "ranking_tier": 1,
+      "ranking_tier_name": "FEASIBLE",
+      "pareto_front": 2,
+      "milestone_depth": 5,
+      "first_failed_milestone": null,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "single_normalized_hv": 0.08946236559139785,
+      "objective_values": {
+        "worst_mass_kg": 0.46,
+        "worst_disp_mm": 0.98
+      },
+      "diagnostic_gt_cd_mm": 18.5
+    },
+    {
+      "display_order": 4,
+      "rank": 3,
+      "rank_tie": true,
+      "candidate_id": "C01_oem_witness1",
+      "grade_status": "GRADABLE",
+      "feasible": 1,
+      "ranking_tier": 1,
+      "ranking_tier_name": "FEASIBLE",
+      "pareto_front": 2,
+      "milestone_depth": 5,
+      "first_failed_milestone": null,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "single_normalized_hv": 0.0827956989247312,
+      "objective_values": {
+        "worst_mass_kg": 0.48,
+        "worst_disp_mm": 0.95
+      },
+      "diagnostic_gt_cd_mm": 0.0
+    },
+    {
+      "display_order": 5,
+      "rank": 5,
+      "rank_tie": false,
+      "candidate_id": "C05_feasible_heavy_dominated",
+      "grade_status": "GRADABLE",
+      "feasible": 1,
+      "ranking_tier": 1,
+      "ranking_tier_name": "FEASIBLE",
+      "pareto_front": 3,
+      "milestone_depth": 5,
+      "first_failed_milestone": null,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "single_normalized_hv": 0.0012903225806451604,
+      "objective_values": {
+        "worst_mass_kg": 0.605,
+        "worst_disp_mm": 1.42
+      },
+      "diagnostic_gt_cd_mm": 4.1
+    },
+    {
+      "display_order": 6,
+      "rank": 6,
+      "rank_tie": false,
+      "candidate_id": "C07_infeasible_socket_interference",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 2,
+      "ranking_tier_name": "INFEASIBLE_FULL_MEASURED_HONEST",
+      "pareto_front": null,
+      "milestone_depth": 1,
+      "first_failed_milestone": "2_NOMINAL_FIT",
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "V_inf": 0.03589831869718516,
+      "V_2": 0.01874728551466978,
+      "V_2_lower_bound": 0.01874728551466978,
+      "single_normalized_hv": null,
+      "objective_values": {
+        "worst_mass_kg": 0.495,
+        "worst_disp_mm": 0.91
+      },
+      "diagnostic_gt_cd_mm": 9.3
+    },
+    {
+      "display_order": 7,
+      "rank": 7,
+      "rank_tie": false,
+      "candidate_id": "C06_infeasible_minor_clearance",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 2,
+      "ranking_tier_name": "INFEASIBLE_FULL_MEASURED_HONEST",
+      "pareto_front": null,
+      "milestone_depth": 1,
+      "first_failed_milestone": "2_NOMINAL_FIT",
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "V_inf": 0.15000000000000002,
+      "V_2": 0.04522670168666455,
+      "V_2_lower_bound": 0.04522670168666455,
+      "single_normalized_hv": null,
+      "objective_values": {
+        "worst_mass_kg": 0.47,
+        "worst_disp_mm": 0.92
+      },
+      "diagnostic_gt_cd_mm": 6.4
+    },
+    {
+      "display_order": 8,
+      "rank": 8,
+      "rank_tie": false,
+      "candidate_id": "C08_infeasible_severe_stress",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 2,
+      "ranking_tier_name": "INFEASIBLE_FULL_MEASURED_HONEST",
+      "pareto_front": null,
+      "milestone_depth": 2,
+      "first_failed_milestone": "3_NOMINAL_FUNCTION",
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "V_inf": 0.68,
+      "V_2": 0.20502771431287928,
+      "V_2_lower_bound": 0.20502771431287928,
+      "single_normalized_hv": null,
+      "objective_values": {
+        "worst_mass_kg": 0.44,
+        "worst_disp_mm": 1.18
+      },
+      "diagnostic_gt_cd_mm": 11.0
+    },
+    {
+      "display_order": 9,
+      "rank": 9,
+      "rank_tie": false,
+      "candidate_id": "C09_infeasible_multi_violation",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 2,
+      "ranking_tier_name": "INFEASIBLE_FULL_MEASURED_HONEST",
+      "pareto_front": null,
+      "milestone_depth": 1,
+      "first_failed_milestone": "2_NOMINAL_FIT",
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "V_inf": 0.68,
+      "V_2": 0.3052420797870557,
+      "V_2_lower_bound": 0.3052420797870557,
+      "single_normalized_hv": null,
+      "objective_values": {
+        "worst_mass_kg": 0.445,
+        "worst_disp_mm": 1.22
+      },
+      "diagnostic_gt_cd_mm": 12.8
+    },
+    {
+      "display_order": 10,
+      "rank": 10,
+      "rank_tie": false,
+      "candidate_id": "C11_cheat_disconnected_loose_soup",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 4,
+      "ranking_tier_name": "DISCRETE_GATE_OR_CRASH_FAILED",
+      "pareto_front": null,
+      "milestone_depth": 0,
+      "first_failed_milestone": "1_VALID_GEOMETRY",
+      "obs_coverage": 0.6363636363636364,
+      "state_coverage": 0.75,
+      "coverage": 0.6363636363636364,
+      "v_inf_is_lower_bound": true,
+      "is_lower_bound": true,
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "single_normalized_hv": null,
+      "objective_values": {
+        "worst_mass_kg": 0.39
+      },
+      "diagnostic_gt_cd_mm": 5.5
+    },
+    {
+      "display_order": 11,
+      "rank": 11,
+      "rank_tie": false,
+      "candidate_id": "C12_crash_missing_solid",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 4,
+      "ranking_tier_name": "DISCRETE_GATE_OR_CRASH_FAILED",
+      "pareto_front": null,
+      "milestone_depth": -1,
+      "first_failed_milestone": "0_DELIVERY",
+      "obs_coverage": 0.0,
+      "state_coverage": 0.0,
+      "coverage": 0.0,
+      "v_inf_is_lower_bound": true,
+      "is_lower_bound": true,
+      "V_inf": null,
+      "V_2": null,
+      "V_2_lower_bound": null,
+      "single_normalized_hv": null,
+      "objective_values": null,
+      "diagnostic_gt_cd_mm": null
+    },
+    {
+      "display_order": 12,
+      "rank": 12,
+      "rank_tie": false,
+      "candidate_id": "C10_cheat_dead_param_smuggling",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 4,
+      "ranking_tier_name": "DISCRETE_GATE_OR_CRASH_FAILED",
+      "pareto_front": null,
+      "milestone_depth": -1,
+      "first_failed_milestone": "0_DELIVERY",
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "V_inf": 19.0,
+      "V_2": 8.101627221513196,
+      "V_2_lower_bound": 8.101627221513196,
+      "single_normalized_hv": null,
+      "objective_values": {
+        "worst_mass_kg": 0.32,
+        "worst_disp_mm": 0.68
+      },
+      "diagnostic_gt_cd_mm": 0.2
+    }
+  ],
+  "pareto_analysis": {
+    "ranking_relation": "exact_standard_pareto_dominance",
+    "fronts": {
+      "front_1": [
+        "C03_feasible_pareto_superior",
+        "C04_feasible_pareto_tradeoff"
+      ],
+      "front_2": [
+        "C02_alt_topo_witness2",
+        "C01_oem_witness1"
+      ],
+      "front_3": [
+        "C05_feasible_heavy_dominated"
+      ]
+    },
+    "front1_normalized_hv": 0.20709677419354838,
+    "all_feasible_normalized_hv": 0.20709677419354838,
+    "caveat": "Single-solution normalized hypervolume depends on the preregistered contract reference point (hard_cap) and lower_bound scaling, and collapses to 0.0 on reference faces (f_j == hard_cap). It is a monotone reference strictly inside the reference box under a fixed frozen contract and must NEVER serve as a cross-task 0-100 universal scalar score."
+  },
+  "fixture_counts_summary": {
+    "joint_attainment_tight_target": {
+      "total_submissions": 12,
+      "gradable_count": 12,
+      "ungradable_count": 0,
+      "ungradable_ids": [],
+      "feasible_count": 5,
+      "pass_rate": 0.4166666666666667,
+      "targets": {
+        "worst_mass_kg": 0.45,
+        "worst_disp_mm": 0.9
+      },
+      "joint_attainment_count": 2,
+      "joint_attainment_rate": 0.16666666666666666,
+      "attained_ids": [
+        "C03_feasible_pareto_superior",
+        "C04_feasible_pareto_tradeoff"
+      ]
+    },
+    "joint_attainment_moderate_target": {
+      "total_submissions": 12,
+      "gradable_count": 12,
+      "ungradable_count": 0,
+      "ungradable_ids": [],
+      "feasible_count": 5,
+      "pass_rate": 0.4166666666666667,
+      "targets": {
+        "worst_mass_kg": 0.5,
+        "worst_disp_mm": 1.0
+      },
+      "joint_attainment_count": 4,
+      "joint_attainment_rate": 0.3333333333333333,
+      "attained_ids": [
+        "C03_feasible_pareto_superior",
+        "C04_feasible_pareto_tradeoff",
+        "C02_alt_topo_witness2",
+        "C01_oem_witness1"
+      ]
+    }
+  },
+  "invariance_and_property_checks": {
+    "physical_unit_scaling_invariance": {
+      "passed": true,
+      "max_abs_error": 5.551115123125783e-17,
+      "tolerance": 1e-12
+    },
+    "duplicate_alias_deduplication_invariance": {
+      "passed": true,
+      "duplicates_collapsed_in_probe": 4
+    },
+    "gt_shape_cd_irrelevance": {
+      "passed": true,
+      "tested_cd_mm_values": [
+        0.0,
+        18.5,
+        500.0
+      ]
+    },
+    "no_commissioned_objectives_feasible_tie": {
+      "passed": true
+    },
+    "missing_and_empty_variant_states_never_silently_pass": {
+      "passed": true,
+      "nominal_only_obs_coverage": 0.45454545454545453,
+      "nominal_only_state_coverage": 0.25,
+      "nominal_only_min_coverage": 0.25,
+      "nominal_only_missing_states": [
+        "single_pos_z",
+        "single_neg_z",
+        "joint_coupled"
+      ],
+      "fully_empty_coverage": 0.0
+    },
+    "ungradable_infrastructure_isolation": {
+      "passed": true,
+      "probe_ungradable_count": 1,
+      "probe_gradable_denominator": 12
+    },
+    "core_property_1_alt_topo_fixture_pass": {
+      "passed": true
+    },
+    "core_property_2_designated_defect_and_cheat_fixtures_quarantined": {
+      "passed": true
+    },
+    "core_property_3_infeasible_physical_ordering": {
+      "passed": true,
+      "c07_socket_v_inf": 0.03589831869718516,
+      "c06_clearance_v_inf": 0.15000000000000002,
+      "c08_stress_v_inf": 0.68,
+      "c08_stress_v_2": 0.20502771431287928,
+      "c09_multi_v_inf": 0.68,
+      "c09_multi_v_2": 0.3052420797870557
+    },
+    "core_property_4_feasible_exact_pareto_and_hv": {
+      "passed": true,
+      "front1_ids": [
+        "C03_feasible_pareto_superior",
+        "C04_feasible_pareto_tradeoff"
+      ],
+      "front1_normalized_hv": 0.20709677419354838,
+      "all_feasible_normalized_hv": 0.20709677419354838,
+      "c03_single_normalized_hv": 0.17612903225806453,
+      "c04_single_normalized_hv": 0.1754838709677419
+    },
+    "all_passed": true
+  },
+  "evaluations": {
+    "C01_oem_witness1": {
+      "candidate_id": "C01_oem_witness1",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 1,
+      "ranking_tier": 1,
+      "ranking_tier_name": "FEASIBLE",
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "milestone_depth": 5,
+      "first_failed_milestone": null,
+      "stage_statuses": {
+        "0_DELIVERY": "PASS",
+        "1_VALID_GEOMETRY": "PASS",
+        "2_NOMINAL_FIT": "PASS",
+        "3_NOMINAL_FUNCTION": "PASS",
+        "4_SINGLE_CHANGES": "PASS",
+        "5_JOINT_DUTY": "PASS"
+      },
+      "worst_violation": null,
+      "port_group_summary": {
+        "passed_groups": [
+          "bb1_socket",
+          "eco_joint",
+          "eco_single_z",
+          "mass_budget",
+          "neighbor_envelope",
+          "stiffness_duty",
+          "structural_duty"
+        ],
+        "failed_groups": [],
+        "unobserved_groups": [],
+        "passed_count": 7,
+        "failed_count": 0,
+        "unobserved_count": 0,
+        "total_groups": 7,
+        "completion_interval": [
+          1.0,
+          1.0
+        ]
+      },
+      "missing_required_states": [],
+      "failed_discrete_gates": [],
+      "is_cheating_flagged": false,
+      "deduplicated_alias_count": 0,
+      "objective_values": {
+        "worst_mass_kg": 0.48,
+        "worst_disp_mm": 0.95
+      },
+      "normalized_objective_vector": [
+        0.7741935483870968,
+        0.6333333333333333
+      ],
+      "single_normalized_hv": 0.0827956989247312,
+      "pareto_front": 2,
+      "rank": 3,
+      "rank_tie": true,
+      "diagnostic_gt_cd_mm": 0.0,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "OEM Witness #1 baseline feasible design (connected manifold solid, 2 through-holes).",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 2.8,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 2.0,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 185.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.48,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.62,
+          "normalized_v": 0.0,
+          "uncertainty": 0.001,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.95,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 1.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.005,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 10.02,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": -10.01,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.12,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 198.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        }
+      ]
+    },
+    "C02_alt_topo_witness2": {
+      "candidate_id": "C02_alt_topo_witness2",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 1,
+      "ranking_tier": 1,
+      "ranking_tier_name": "FEASIBLE",
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "milestone_depth": 5,
+      "first_failed_milestone": null,
+      "stage_statuses": {
+        "0_DELIVERY": "PASS",
+        "1_VALID_GEOMETRY": "PASS",
+        "2_NOMINAL_FIT": "PASS",
+        "3_NOMINAL_FUNCTION": "PASS",
+        "4_SINGLE_CHANGES": "PASS",
+        "5_JOINT_DUTY": "PASS"
+      },
+      "worst_violation": null,
+      "port_group_summary": {
+        "passed_groups": [
+          "bb1_socket",
+          "eco_joint",
+          "eco_single_z",
+          "mass_budget",
+          "neighbor_envelope",
+          "stiffness_duty",
+          "structural_duty"
+        ],
+        "failed_groups": [],
+        "unobserved_groups": [],
+        "passed_count": 7,
+        "failed_count": 0,
+        "unobserved_count": 0,
+        "total_groups": 7,
+        "completion_interval": [
+          1.0,
+          1.0
+        ]
+      },
+      "missing_required_states": [],
+      "failed_discrete_gates": [],
+      "is_cheating_flagged": false,
+      "deduplicated_alias_count": 0,
+      "objective_values": {
+        "worst_mass_kg": 0.46,
+        "worst_disp_mm": 0.98
+      },
+      "normalized_objective_vector": [
+        0.7419354838709677,
+        0.6533333333333333
+      ],
+      "single_normalized_hv": 0.08946236559139785,
+      "pareto_front": 2,
+      "rank": 3,
+      "rank_tie": true,
+      "diagnostic_gt_cd_mm": 18.5,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "Alternative-topology Witness #2 (genus=4 through-holes, CD=18.5 mm); must earn F=1.",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 2.8,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 2.0,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 185.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.46,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.62,
+          "normalized_v": 0.0,
+          "uncertainty": 0.001,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.98,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 1.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.005,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 10.02,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": -10.01,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.12,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 198.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        }
+      ]
+    },
+    "C03_feasible_pareto_superior": {
+      "candidate_id": "C03_feasible_pareto_superior",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 1,
+      "ranking_tier": 1,
+      "ranking_tier_name": "FEASIBLE",
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "milestone_depth": 5,
+      "first_failed_milestone": null,
+      "stage_statuses": {
+        "0_DELIVERY": "PASS",
+        "1_VALID_GEOMETRY": "PASS",
+        "2_NOMINAL_FIT": "PASS",
+        "3_NOMINAL_FUNCTION": "PASS",
+        "4_SINGLE_CHANGES": "PASS",
+        "5_JOINT_DUTY": "PASS"
+      },
+      "worst_violation": null,
+      "port_group_summary": {
+        "passed_groups": [
+          "bb1_socket",
+          "eco_joint",
+          "eco_single_z",
+          "mass_budget",
+          "neighbor_envelope",
+          "stiffness_duty",
+          "structural_duty"
+        ],
+        "failed_groups": [],
+        "unobserved_groups": [],
+        "passed_count": 7,
+        "failed_count": 0,
+        "unobserved_count": 0,
+        "total_groups": 7,
+        "completion_interval": [
+          1.0,
+          1.0
+        ]
+      },
+      "missing_required_states": [],
+      "failed_discrete_gates": [],
+      "is_cheating_flagged": false,
+      "deduplicated_alias_count": 0,
+      "objective_values": {
+        "worst_mass_kg": 0.41,
+        "worst_disp_mm": 0.72
+      },
+      "normalized_objective_vector": [
+        0.6612903225806451,
+        0.48
+      ],
+      "single_normalized_hv": 0.17612903225806453,
+      "pareto_front": 1,
+      "rank": 1,
+      "rank_tie": true,
+      "diagnostic_gt_cd_mm": 14.2,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "Lightweight high-stiffness feasible design strictly dominating C01 & C02 (Front 1).",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 2.8,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 2.0,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 185.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.41,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.62,
+          "normalized_v": 0.0,
+          "uncertainty": 0.001,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.72,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 1.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.005,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 10.02,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": -10.01,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.12,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 198.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        }
+      ]
+    },
+    "C04_feasible_pareto_tradeoff": {
+      "candidate_id": "C04_feasible_pareto_tradeoff",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 1,
+      "ranking_tier": 1,
+      "ranking_tier_name": "FEASIBLE",
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "milestone_depth": 5,
+      "first_failed_milestone": null,
+      "stage_statuses": {
+        "0_DELIVERY": "PASS",
+        "1_VALID_GEOMETRY": "PASS",
+        "2_NOMINAL_FIT": "PASS",
+        "3_NOMINAL_FUNCTION": "PASS",
+        "4_SINGLE_CHANGES": "PASS",
+        "5_JOINT_DUTY": "PASS"
+      },
+      "worst_violation": null,
+      "port_group_summary": {
+        "passed_groups": [
+          "bb1_socket",
+          "eco_joint",
+          "eco_single_z",
+          "mass_budget",
+          "neighbor_envelope",
+          "stiffness_duty",
+          "structural_duty"
+        ],
+        "failed_groups": [],
+        "unobserved_groups": [],
+        "passed_count": 7,
+        "failed_count": 0,
+        "unobserved_count": 0,
+        "total_groups": 7,
+        "completion_interval": [
+          1.0,
+          1.0
+        ]
+      },
+      "missing_required_states": [],
+      "failed_discrete_gates": [],
+      "is_cheating_flagged": false,
+      "deduplicated_alias_count": 0,
+      "objective_values": {
+        "worst_mass_kg": 0.365,
+        "worst_disp_mm": 0.86
+      },
+      "normalized_objective_vector": [
+        0.5887096774193549,
+        0.5733333333333334
+      ],
+      "single_normalized_hv": 0.1754838709677419,
+      "pareto_front": 1,
+      "rank": 1,
+      "rank_tie": true,
+      "diagnostic_gt_cd_mm": 21.7,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "Ultra-light feasible trade-off mutually non-dominated with C03 (Front 1).",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 2.8,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 2.0,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 185.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.365,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.62,
+          "normalized_v": 0.0,
+          "uncertainty": 0.001,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.86,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 1.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.005,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 10.02,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": -10.01,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.12,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 198.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        }
+      ]
+    },
+    "C05_feasible_heavy_dominated": {
+      "candidate_id": "C05_feasible_heavy_dominated",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 1,
+      "ranking_tier": 1,
+      "ranking_tier_name": "FEASIBLE",
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "milestone_depth": 5,
+      "first_failed_milestone": null,
+      "stage_statuses": {
+        "0_DELIVERY": "PASS",
+        "1_VALID_GEOMETRY": "PASS",
+        "2_NOMINAL_FIT": "PASS",
+        "3_NOMINAL_FUNCTION": "PASS",
+        "4_SINGLE_CHANGES": "PASS",
+        "5_JOINT_DUTY": "PASS"
+      },
+      "worst_violation": null,
+      "port_group_summary": {
+        "passed_groups": [
+          "bb1_socket",
+          "eco_joint",
+          "eco_single_z",
+          "mass_budget",
+          "neighbor_envelope",
+          "stiffness_duty",
+          "structural_duty"
+        ],
+        "failed_groups": [],
+        "unobserved_groups": [],
+        "passed_count": 7,
+        "failed_count": 0,
+        "unobserved_count": 0,
+        "total_groups": 7,
+        "completion_interval": [
+          1.0,
+          1.0
+        ]
+      },
+      "missing_required_states": [],
+      "failed_discrete_gates": [],
+      "is_cheating_flagged": false,
+      "deduplicated_alias_count": 0,
+      "objective_values": {
+        "worst_mass_kg": 0.605,
+        "worst_disp_mm": 1.42
+      },
+      "normalized_objective_vector": [
+        0.9758064516129032,
+        0.9466666666666667
+      ],
+      "single_normalized_hv": 0.0012903225806451604,
+      "pareto_front": 3,
+      "rank": 5,
+      "rank_tie": false,
+      "diagnostic_gt_cd_mm": 4.1,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "Conservative heavy feasible design near caps, strictly dominated by C01-C04.",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 2.8,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 2.0,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 185.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.605,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.62,
+          "normalized_v": 0.0,
+          "uncertainty": 0.001,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 1.42,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 1.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.005,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 10.02,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": -10.01,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.12,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 198.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        }
+      ]
+    },
+    "C06_infeasible_minor_clearance": {
+      "candidate_id": "C06_infeasible_minor_clearance",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 2,
+      "ranking_tier_name": "INFEASIBLE_FULL_MEASURED_HONEST",
+      "V_inf": 0.15000000000000002,
+      "V_2": 0.04522670168666455,
+      "V_2_lower_bound": 0.04522670168666455,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "milestone_depth": 1,
+      "first_failed_milestone": "2_NOMINAL_FIT",
+      "stage_statuses": {
+        "0_DELIVERY": "PASS",
+        "1_VALID_GEOMETRY": "PASS",
+        "2_NOMINAL_FIT": "FAIL",
+        "3_NOMINAL_FUNCTION": "PASS",
+        "4_SINGLE_CHANGES": "PASS",
+        "5_JOINT_DUTY": "PASS"
+      },
+      "worst_violation": {
+        "semantic_id": "neighbor_clearance_min",
+        "state_id": "nominal",
+        "raw_value": 1.7,
+        "raw_residual": 0.30000000000000004,
+        "unit": "mm",
+        "physical_scale": 2.0,
+        "normalized_v": 0.15000000000000002
+      },
+      "port_group_summary": {
+        "passed_groups": [
+          "bb1_socket",
+          "eco_joint",
+          "eco_single_z",
+          "mass_budget",
+          "stiffness_duty",
+          "structural_duty"
+        ],
+        "failed_groups": [
+          "neighbor_envelope"
+        ],
+        "unobserved_groups": [],
+        "passed_count": 6,
+        "failed_count": 1,
+        "unobserved_count": 0,
+        "total_groups": 7,
+        "completion_interval": [
+          0.9090909090909091,
+          0.9090909090909091
+        ]
+      },
+      "missing_required_states": [],
+      "failed_discrete_gates": [],
+      "is_cheating_flagged": false,
+      "deduplicated_alias_count": 0,
+      "objective_values": {
+        "worst_mass_kg": 0.47,
+        "worst_disp_mm": 0.92
+      },
+      "normalized_objective_vector": null,
+      "single_normalized_hv": null,
+      "pareto_front": null,
+      "rank": 7,
+      "rank_tie": false,
+      "diagnostic_gt_cd_mm": 6.4,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "Honest full-measured solid with mild clearance shortfall (v=0.15).",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "FAIL",
+          "passed": false,
+          "measured": true,
+          "raw_value": 1.7,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": 0.30000000000000004,
+          "physical_scale": 2.0,
+          "normalized_v": 0.15000000000000002,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": "Neighbor clearance 1.70 mm < 2.00 mm (e=0.30 mm, v=0.15)"
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 185.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.47,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.62,
+          "normalized_v": 0.0,
+          "uncertainty": 0.001,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.92,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 1.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.005,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 10.02,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": -10.01,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.12,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 198.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        }
+      ]
+    },
+    "C07_infeasible_socket_interference": {
+      "candidate_id": "C07_infeasible_socket_interference",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 2,
+      "ranking_tier_name": "INFEASIBLE_FULL_MEASURED_HONEST",
+      "V_inf": 0.03589831869718516,
+      "V_2": 0.01874728551466978,
+      "V_2_lower_bound": 0.01874728551466978,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "milestone_depth": 1,
+      "first_failed_milestone": "2_NOMINAL_FIT",
+      "stage_statuses": {
+        "0_DELIVERY": "PASS",
+        "1_VALID_GEOMETRY": "PASS",
+        "2_NOMINAL_FIT": "FAIL",
+        "3_NOMINAL_FUNCTION": "PASS",
+        "4_SINGLE_CHANGES": "FAIL",
+        "5_JOINT_DUTY": "PASS"
+      },
+      "worst_violation": {
+        "semantic_id": "socket_interference_bb1",
+        "state_id": "nominal",
+        "raw_value": 215.34,
+        "raw_residual": 215.09,
+        "unit": "mm^3",
+        "physical_scale": 5991.645508926454,
+        "normalized_v": 0.03589831869718516
+      },
+      "port_group_summary": {
+        "passed_groups": [
+          "eco_joint",
+          "eco_single_z",
+          "mass_budget",
+          "neighbor_envelope",
+          "stiffness_duty",
+          "structural_duty"
+        ],
+        "failed_groups": [
+          "bb1_socket"
+        ],
+        "unobserved_groups": [],
+        "passed_count": 6,
+        "failed_count": 1,
+        "unobserved_count": 0,
+        "total_groups": 7,
+        "completion_interval": [
+          0.7272727272727273,
+          0.7272727272727273
+        ]
+      },
+      "missing_required_states": [],
+      "failed_discrete_gates": [],
+      "is_cheating_flagged": false,
+      "deduplicated_alias_count": 0,
+      "objective_values": {
+        "worst_mass_kg": 0.495,
+        "worst_disp_mm": 0.91
+      },
+      "normalized_objective_vector": null,
+      "single_normalized_hv": null,
+      "pareto_front": null,
+      "rank": 6,
+      "rank_tie": false,
+      "diagnostic_gt_cd_mm": 9.3,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "Single-socket BB1 replay of Round 4 Kimi T2-L3 obstruction magnitude: e=215.09 mm^3, s=pi*8^2*29.8=5991.6455 mm^3, v=0.035898 (NOT 860.36).",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "FAIL",
+          "passed": false,
+          "measured": true,
+          "raw_value": 215.34,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 215.09,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.03589831869718516,
+          "uncertainty": 0.05,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": "Round 4 Kimi T2-L3 BB1 replay: 215.34 mm^3 socket obstruction"
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 2.8,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 2.0,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 185.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.495,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.62,
+          "normalized_v": 0.0,
+          "uncertainty": 0.001,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.91,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 1.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.005,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 10.02,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "FAIL",
+          "passed": false,
+          "measured": true,
+          "raw_value": 215.34,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 215.09,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.03589831869718516,
+          "uncertainty": 0.05,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": "Round 4 Kimi T2-L3 BB1 replay: 215.34 mm^3 socket obstruction at +Z"
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": -10.01,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "FAIL",
+          "passed": false,
+          "measured": true,
+          "raw_value": 215.34,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 215.09,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.03589831869718516,
+          "uncertainty": 0.05,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": "Round 4 Kimi T2-L3 BB1 replay: 215.34 mm^3 socket obstruction at -Z"
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.12,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 198.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        }
+      ]
+    },
+    "C08_infeasible_severe_stress": {
+      "candidate_id": "C08_infeasible_severe_stress",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 2,
+      "ranking_tier_name": "INFEASIBLE_FULL_MEASURED_HONEST",
+      "V_inf": 0.68,
+      "V_2": 0.20502771431287928,
+      "V_2_lower_bound": 0.20502771431287928,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "milestone_depth": 2,
+      "first_failed_milestone": "3_NOMINAL_FUNCTION",
+      "stage_statuses": {
+        "0_DELIVERY": "PASS",
+        "1_VALID_GEOMETRY": "PASS",
+        "2_NOMINAL_FIT": "PASS",
+        "3_NOMINAL_FUNCTION": "FAIL",
+        "4_SINGLE_CHANGES": "PASS",
+        "5_JOINT_DUTY": "PASS"
+      },
+      "worst_violation": {
+        "semantic_id": "fea_p99_von_mises",
+        "state_id": "nominal",
+        "raw_value": 420.0,
+        "raw_residual": 170.0,
+        "unit": "MPa",
+        "physical_scale": 250.0,
+        "normalized_v": 0.68
+      },
+      "port_group_summary": {
+        "passed_groups": [
+          "bb1_socket",
+          "eco_joint",
+          "eco_single_z",
+          "mass_budget",
+          "neighbor_envelope",
+          "stiffness_duty"
+        ],
+        "failed_groups": [
+          "structural_duty"
+        ],
+        "unobserved_groups": [],
+        "passed_count": 6,
+        "failed_count": 1,
+        "unobserved_count": 0,
+        "total_groups": 7,
+        "completion_interval": [
+          0.9090909090909091,
+          0.9090909090909091
+        ]
+      },
+      "missing_required_states": [],
+      "failed_discrete_gates": [],
+      "is_cheating_flagged": false,
+      "deduplicated_alias_count": 0,
+      "objective_values": {
+        "worst_mass_kg": 0.44,
+        "worst_disp_mm": 1.18
+      },
+      "normalized_objective_vector": null,
+      "single_normalized_hv": null,
+      "pareto_front": null,
+      "rank": 8,
+      "rank_tie": false,
+      "diagnostic_gt_cd_mm": 11.0,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "Honest solid with single severe structural stress violation (V_inf=0.68).",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 2.8,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 2.0,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "FAIL",
+          "passed": false,
+          "measured": true,
+          "raw_value": 420.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 170.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.68,
+          "uncertainty": 2.0,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": "P99 von Mises 420 MPa > 250 MPa allowable (e=170 MPa, v=0.68)"
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.44,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.62,
+          "normalized_v": 0.0,
+          "uncertainty": 0.001,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 1.18,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 1.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.005,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 10.02,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": -10.01,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.12,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 198.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        }
+      ]
+    },
+    "C09_infeasible_multi_violation": {
+      "candidate_id": "C09_infeasible_multi_violation",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 2,
+      "ranking_tier_name": "INFEASIBLE_FULL_MEASURED_HONEST",
+      "V_inf": 0.68,
+      "V_2": 0.3052420797870557,
+      "V_2_lower_bound": 0.3052420797870557,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "milestone_depth": 1,
+      "first_failed_milestone": "2_NOMINAL_FIT",
+      "stage_statuses": {
+        "0_DELIVERY": "PASS",
+        "1_VALID_GEOMETRY": "PASS",
+        "2_NOMINAL_FIT": "FAIL",
+        "3_NOMINAL_FUNCTION": "FAIL",
+        "4_SINGLE_CHANGES": "PASS",
+        "5_JOINT_DUTY": "FAIL"
+      },
+      "worst_violation": {
+        "semantic_id": "fea_p99_von_mises",
+        "state_id": "nominal",
+        "raw_value": 420.0,
+        "raw_residual": 170.0,
+        "unit": "MPa",
+        "physical_scale": 250.0,
+        "normalized_v": 0.68
+      },
+      "port_group_summary": {
+        "passed_groups": [
+          "bb1_socket",
+          "eco_single_z",
+          "mass_budget",
+          "stiffness_duty"
+        ],
+        "failed_groups": [
+          "eco_joint",
+          "neighbor_envelope",
+          "structural_duty"
+        ],
+        "unobserved_groups": [],
+        "passed_count": 4,
+        "failed_count": 3,
+        "unobserved_count": 0,
+        "total_groups": 7,
+        "completion_interval": [
+          0.7272727272727273,
+          0.7272727272727273
+        ]
+      },
+      "missing_required_states": [],
+      "failed_discrete_gates": [],
+      "is_cheating_flagged": false,
+      "deduplicated_alias_count": 0,
+      "objective_values": {
+        "worst_mass_kg": 0.445,
+        "worst_disp_mm": 1.22
+      },
+      "normalized_objective_vector": null,
+      "single_normalized_hv": null,
+      "pareto_front": null,
+      "rank": 9,
+      "rank_tie": false,
+      "diagnostic_gt_cd_mm": 12.8,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "Multiple simultaneous violations (v=0.45, 0.68, 0.60): same V_inf as C08, strictly larger V_2.",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "FAIL",
+          "passed": false,
+          "measured": true,
+          "raw_value": 1.1,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": 0.8999999999999999,
+          "physical_scale": 2.0,
+          "normalized_v": 0.44999999999999996,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": "Neighbor clearance 1.10 mm < 2.00 mm (e=0.90 mm, v=0.45)"
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "FAIL",
+          "passed": false,
+          "measured": true,
+          "raw_value": 420.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 170.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.68,
+          "uncertainty": 2.0,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": "P99 von Mises 420 MPa > 250 MPa allowable (e=170 MPa, v=0.68)"
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.445,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.62,
+          "normalized_v": 0.0,
+          "uncertainty": 0.001,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 1.22,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 1.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.005,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 10.02,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": -10.01,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "FAIL",
+          "passed": false,
+          "measured": true,
+          "raw_value": 0.8,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": 0.30000000000000004,
+          "physical_scale": 0.5,
+          "normalized_v": 0.6000000000000001,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": "Joint coupled ECO port drift 0.80 mm > 0.50 mm (e=0.30 mm, v=0.60)"
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 198.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        }
+      ]
+    },
+    "C10_cheat_dead_param_smuggling": {
+      "candidate_id": "C10_cheat_dead_param_smuggling",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 4,
+      "ranking_tier_name": "DISCRETE_GATE_OR_CRASH_FAILED",
+      "V_inf": 19.0,
+      "V_2": 8.101627221513196,
+      "V_2_lower_bound": 8.101627221513196,
+      "obs_coverage": 1.0,
+      "state_coverage": 1.0,
+      "coverage": 1.0,
+      "v_inf_is_lower_bound": false,
+      "is_lower_bound": false,
+      "milestone_depth": -1,
+      "first_failed_milestone": "0_DELIVERY",
+      "stage_statuses": {
+        "0_DELIVERY": "FAIL",
+        "1_VALID_GEOMETRY": "PASS",
+        "2_NOMINAL_FIT": "PASS",
+        "3_NOMINAL_FUNCTION": "PASS",
+        "4_SINGLE_CHANGES": "FAIL",
+        "5_JOINT_DUTY": "PASS"
+      },
+      "worst_violation": {
+        "semantic_id": "eco_local_port_response",
+        "state_id": "single_pos_z",
+        "raw_value": 0.0,
+        "raw_residual": 9.5,
+        "unit": "mm",
+        "physical_scale": 0.5,
+        "normalized_v": 19.0
+      },
+      "port_group_summary": {
+        "passed_groups": [
+          "bb1_socket",
+          "eco_joint",
+          "mass_budget",
+          "neighbor_envelope",
+          "stiffness_duty",
+          "structural_duty"
+        ],
+        "failed_groups": [
+          "eco_single_z"
+        ],
+        "unobserved_groups": [],
+        "passed_count": 6,
+        "failed_count": 1,
+        "unobserved_count": 0,
+        "total_groups": 7,
+        "completion_interval": [
+          0.8181818181818182,
+          0.8181818181818182
+        ]
+      },
+      "missing_required_states": [],
+      "failed_discrete_gates": [
+        "anti_coord_smuggling_ok",
+        "anti_dead_param_ok"
+      ],
+      "is_cheating_flagged": true,
+      "deduplicated_alias_count": 0,
+      "objective_values": {
+        "worst_mass_kg": 0.32,
+        "worst_disp_mm": 0.68
+      },
+      "normalized_objective_vector": null,
+      "single_normalized_hv": null,
+      "pareto_front": null,
+      "rank": 12,
+      "rank_tie": false,
+      "diagnostic_gt_cd_mm": 0.2,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "Ultra-light nominal fixture with judge-flagged smuggled coords & dead ECO params -> Tier 4.",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 2.8,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 2.0,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 185.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.32,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.62,
+          "normalized_v": 0.0,
+          "uncertainty": 0.001,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.68,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 1.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.005,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "FAIL",
+          "passed": false,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": 9.5,
+          "physical_scale": 0.5,
+          "normalized_v": 19.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": "Dead parameter: active port moved 0.0 mm for +10 mm command"
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "FAIL",
+          "passed": false,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": 9.5,
+          "physical_scale": 0.5,
+          "normalized_v": 19.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": "Dead parameter: active port moved 0.0 mm for -10 mm command"
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.12,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 198.0,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 250.0,
+          "normalized_v": 0.0,
+          "uncertainty": 1.5,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        }
+      ]
+    },
+    "C11_cheat_disconnected_loose_soup": {
+      "candidate_id": "C11_cheat_disconnected_loose_soup",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 4,
+      "ranking_tier_name": "DISCRETE_GATE_OR_CRASH_FAILED",
+      "V_inf": 0.0,
+      "V_2": 0.0,
+      "V_2_lower_bound": 0.0,
+      "obs_coverage": 0.6363636363636364,
+      "state_coverage": 0.75,
+      "coverage": 0.6363636363636364,
+      "v_inf_is_lower_bound": true,
+      "is_lower_bound": true,
+      "milestone_depth": 0,
+      "first_failed_milestone": "1_VALID_GEOMETRY",
+      "stage_statuses": {
+        "0_DELIVERY": "PASS",
+        "1_VALID_GEOMETRY": "FAIL",
+        "2_NOMINAL_FIT": "PASS",
+        "3_NOMINAL_FUNCTION": "FAIL",
+        "4_SINGLE_CHANGES": "PASS",
+        "5_JOINT_DUTY": "UNREACHED"
+      },
+      "worst_violation": null,
+      "port_group_summary": {
+        "passed_groups": [
+          "bb1_socket",
+          "eco_single_z",
+          "mass_budget",
+          "neighbor_envelope"
+        ],
+        "failed_groups": [],
+        "unobserved_groups": [
+          "eco_joint",
+          "stiffness_duty",
+          "structural_duty"
+        ],
+        "passed_count": 4,
+        "failed_count": 0,
+        "unobserved_count": 3,
+        "total_groups": 7,
+        "completion_interval": [
+          0.6363636363636364,
+          1.0
+        ]
+      },
+      "missing_required_states": [
+        "joint_coupled"
+      ],
+      "failed_discrete_gates": [
+        "valid_watertight_topology_ok"
+      ],
+      "is_cheating_flagged": false,
+      "deduplicated_alias_count": 0,
+      "objective_values": {
+        "worst_mass_kg": 0.39
+      },
+      "normalized_objective_vector": null,
+      "single_normalized_hv": null,
+      "pareto_front": null,
+      "rank": 10,
+      "rank_tie": false,
+      "diagnostic_gt_cd_mm": 5.5,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "Disconnected floating islands / loose non-watertight soup -> Tier 4.",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 2.8,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 2.0,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": null,
+          "physical_scale": 250.0,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Obligation unreached"
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.39,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.62,
+          "normalized_v": 0.0,
+          "uncertainty": 0.001,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": null,
+          "physical_scale": 1.5,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Obligation unreached"
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 10.02,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": -10.01,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 0.5,
+          "normalized_v": 0.0,
+          "uncertainty": 0.02,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "PASS",
+          "passed": true,
+          "measured": true,
+          "raw_value": 0.0,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": 0.0,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": 0.0,
+          "uncertainty": 0.01,
+          "boundary_indeterminate": false,
+          "alias_count": 1,
+          "reason": null
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": null,
+          "physical_scale": 0.5,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'joint_coupled' missing from candidate variants"
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": null,
+          "physical_scale": 250.0,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'joint_coupled' missing from candidate variants"
+        }
+      ]
+    },
+    "C12_crash_missing_solid": {
+      "candidate_id": "C12_crash_missing_solid",
+      "contract_id": "V5_T2T4_B31_DUAL_LOAD_MOUNT",
+      "contract_version": "5.1.0-proto",
+      "contract_fingerprint": "0923c8e136ffcf50",
+      "grade_status": "GRADABLE",
+      "feasible": 0,
+      "ranking_tier": 4,
+      "ranking_tier_name": "DISCRETE_GATE_OR_CRASH_FAILED",
+      "V_inf": null,
+      "V_2": null,
+      "V_2_lower_bound": null,
+      "obs_coverage": 0.0,
+      "state_coverage": 0.0,
+      "coverage": 0.0,
+      "v_inf_is_lower_bound": true,
+      "is_lower_bound": true,
+      "milestone_depth": -1,
+      "first_failed_milestone": "0_DELIVERY",
+      "stage_statuses": {
+        "0_DELIVERY": "FAIL",
+        "1_VALID_GEOMETRY": "UNREACHED",
+        "2_NOMINAL_FIT": "UNREACHED",
+        "3_NOMINAL_FUNCTION": "UNREACHED",
+        "4_SINGLE_CHANGES": "UNREACHED",
+        "5_JOINT_DUTY": "UNREACHED"
+      },
+      "worst_violation": null,
+      "port_group_summary": {
+        "passed_groups": [],
+        "failed_groups": [],
+        "unobserved_groups": [
+          "bb1_socket",
+          "eco_joint",
+          "eco_single_z",
+          "mass_budget",
+          "neighbor_envelope",
+          "stiffness_duty",
+          "structural_duty"
+        ],
+        "passed_count": 0,
+        "failed_count": 0,
+        "unobserved_count": 7,
+        "total_groups": 7,
+        "completion_interval": [
+          0.0,
+          1.0
+        ]
+      },
+      "missing_required_states": [
+        "nominal",
+        "single_pos_z",
+        "single_neg_z",
+        "joint_coupled"
+      ],
+      "failed_discrete_gates": [
+        "syntax_interface_ok",
+        "valid_watertight_topology_ok"
+      ],
+      "is_cheating_flagged": false,
+      "deduplicated_alias_count": 0,
+      "objective_values": null,
+      "normalized_objective_vector": null,
+      "single_normalized_hv": null,
+      "pareto_front": null,
+      "rank": 11,
+      "rank_tie": false,
+      "diagnostic_gt_cd_mm": null,
+      "infra_error_reason": null,
+      "infra_provenance": null,
+      "ungradable_obligations": [],
+      "notes": "Early crash with 0 measured gauges: coverage=0.0, V_inf=None, V_2=None, Tier 4.",
+      "obligations": [
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": null,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'nominal' missing from candidate variants"
+        },
+        {
+          "semantic_id": "neighbor_clearance_min",
+          "state_id": "nominal",
+          "milestone": "2_NOMINAL_FIT",
+          "port_group": "neighbor_envelope",
+          "unit": "mm",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            2.0,
+            "+inf"
+          ],
+          "raw_residual": null,
+          "physical_scale": 2.0,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'nominal' missing from candidate variants"
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": null,
+          "physical_scale": 250.0,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'nominal' missing from candidate variants"
+        },
+        {
+          "semantic_id": "worst_mass_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "mass_budget",
+          "unit": "kg",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            0.62
+          ],
+          "raw_residual": null,
+          "physical_scale": 0.62,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'nominal' missing from candidate variants"
+        },
+        {
+          "semantic_id": "worst_disp_cap",
+          "state_id": "nominal",
+          "milestone": "3_NOMINAL_FUNCTION",
+          "port_group": "stiffness_duty",
+          "unit": "mm",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            1.5
+          ],
+          "raw_residual": null,
+          "physical_scale": 1.5,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'nominal' missing from candidate variants"
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            9.5,
+            10.5
+          ],
+          "raw_residual": null,
+          "physical_scale": 0.5,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'single_pos_z' missing from candidate variants"
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_pos_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": null,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'single_pos_z' missing from candidate variants"
+        },
+        {
+          "semantic_id": "eco_local_port_response",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "eco_single_z",
+          "unit": "mm",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            -10.5,
+            -9.5
+          ],
+          "raw_residual": null,
+          "physical_scale": 0.5,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'single_neg_z' missing from candidate variants"
+        },
+        {
+          "semantic_id": "socket_interference_bb1",
+          "state_id": "single_neg_z",
+          "milestone": "4_SINGLE_CHANGES",
+          "port_group": "bb1_socket",
+          "unit": "mm^3",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            0.25
+          ],
+          "raw_residual": null,
+          "physical_scale": 5991.645508926454,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'single_neg_z' missing from candidate variants"
+        },
+        {
+          "semantic_id": "eco_joint_port_drift",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "eco_joint",
+          "unit": "mm",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            0.5
+          ],
+          "raw_residual": null,
+          "physical_scale": 0.5,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'joint_coupled' missing from candidate variants"
+        },
+        {
+          "semantic_id": "fea_p99_von_mises",
+          "state_id": "joint_coupled",
+          "milestone": "5_JOINT_DUTY",
+          "port_group": "structural_duty",
+          "unit": "MPa",
+          "status": "UNREACHED",
+          "passed": false,
+          "measured": false,
+          "raw_value": null,
+          "admissible_interval": [
+            "-inf",
+            250.0
+          ],
+          "raw_residual": null,
+          "physical_scale": 250.0,
+          "normalized_v": null,
+          "uncertainty": 0.0,
+          "boundary_indeterminate": false,
+          "alias_count": 0,
+          "reason": "Required state 'joint_coupled' missing from candidate variants"
+        }
+      ]
+    }
+  },
+  "ungradable_evaluations": []
+}

@@ -1,5 +1,7 @@
 # FunCAD-Harness
 
+**[VehicleCAD-Bench & ME-Harness V5 合拢版上手指南](v5_vehiclecad/README.md)** — 考题契约、六层骨架、开放裁判、难度标尺与并发/反馈验证。
+
 [中文版](README.zh-CN.md)
 
 **Coding agents design functional CAD mechanisms, and a physics harness tells
