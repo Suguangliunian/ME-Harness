@@ -64,6 +64,7 @@ from cad_harness.layer3_runner import (
     default_openai_chat_transport,
     extract_python_code_from_text,
     freeze_submission_to_vault,
+    is_containerized_backend,
 )
 from cad_harness.layer4_verifier import run_v1_static_guard
 from cad_harness.legacy_adapter import get_cad_ops_dir, topology_stats_v1_1
@@ -617,7 +618,7 @@ def run_tiered_verify(
         spec_file = tmp_dir / "verify_jobs.json"
         out_dir = tmp_dir / "out"
         out_dir.mkdir(parents=True, exist_ok=True)
-        is_containerized = backend.isolation_level in ("bwrap_airgap", "docker_airgap")
+        is_containerized = is_containerized_backend(backend)
         guest_cand = "/sandbox_in/solution.py" if is_containerized else str(sol_path)
         guest_out = "/sandbox_out" if is_containerized else str(out_dir)
         guest_spec = "/sandbox_in/verify_jobs.json" if is_containerized else str(spec_file)

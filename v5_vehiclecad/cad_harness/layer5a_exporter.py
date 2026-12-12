@@ -21,7 +21,7 @@ from typing import Any
 
 from .cad_ops_policy import compute_file_sha256, resolve_cad_ops_policy
 from .layer1_bundle import TaskBundle, canonical_json_bytes
-from .layer3_runner import LocalSubprocessBackend, SandboxBackend
+from .layer3_runner import LocalSubprocessBackend, SandboxBackend, is_containerized_backend
 from .legacy_adapter import (
     audit_ast_with_policy,
     check_extreme_coord_table_breaker,
@@ -188,7 +188,7 @@ def export_candidate_stage5a(
             )
 
         job_file = out_root / "stage5a_jobs.json"
-        is_containerized = backend.isolation_level in ("bwrap_airgap", "docker_airgap")
+        is_containerized = is_containerized_backend(backend)
         guest_cand = "/sandbox_in/solution.py" if is_containerized else str(sol_path)
         guest_out = "/sandbox_out" if is_containerized else str(steps_dir)
         guest_job = "/sandbox_in/stage5a_jobs.json" if is_containerized else str(job_file)
@@ -210,7 +210,11 @@ def export_candidate_stage5a(
         if is_containerized:
             ro_binds[sol_path] = guest_cand
             ro_binds[job_file] = guest_job
-        pypath = [] if is_containerized else [get_cad_ops_dir(), Path(__file__).resolve().parent.parent]
+        cad_ops_dir = get_cad_ops_dir()
+        if is_containerized:
+            pypath = [cad_ops_dir] if (pol.profile != "pure_native" and cad_ops_dir.is_dir()) else []
+        else:
+            pypath = [cad_ops_dir, Path(__file__).resolve().parent.parent]
         res = backend.run_python(
             _WRAPPER_PATH,
             args=[guest_job],

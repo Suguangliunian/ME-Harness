@@ -309,11 +309,12 @@ def sync_remote_gen_assets(cfg: dict[str, Any]) -> None:
     ds_root = Path(paths["ds_root"]).resolve()
     ssh_cmd = _ssh_base_cmd(remote_cfg)
 
-    # 1. Build stripped gen_sdk tarball (strictly excludes funcad_scoring, tests, examples, dual_sandbox, .git)
+    # 1. Build stripped gen_sdk tarball (strictly excludes funcad_scoring, v5_vehiclecad, tests, examples, dual_sandbox, .git)
     sdk_tar = _tar_bytes_from_dir(
         harness_root,
         exclude_prefixes=(
             "funcad_scoring",
+            "v5_vehiclecad",
             "examples",
             "dual_sandbox",
             "simulation_ready_cad_workflow/validation_pipeline/tests",
@@ -340,7 +341,7 @@ def sync_remote_gen_assets(cfg: dict[str, Any]) -> None:
             f"rm -rf {shlex.quote(remote_root + '/gen_sdk.new')}; "
             f"mkdir -p {shlex.quote(remote_root + '/gen_sdk.new')}; "
             f"tar -C {shlex.quote(remote_root + '/gen_sdk.new')} -xzf -; "
-            f"LEAK=$(find {shlex.quote(remote_root + '/gen_sdk.new')} -iname '*funcad_scoring*' -o -iname '*test_funcad_scor*' || true); "
+            f"LEAK=$(find {shlex.quote(remote_root + '/gen_sdk.new')} -iname '*funcad_scoring*' -o -iname '*test_funcad_scor*' -o -iname '*layer5b_judge*' || true); "
             f"if [ -n \"$LEAK\" ]; then echo \"LEAK:$LEAK\" >&2; exit 1; fi; "
             f"printf '%s\\n' {shlex.quote(sdk_hash)} > {shlex.quote(remote_root + '/gen_sdk.new/.sdk_sha256')}; "
             f"chmod -R a+rX {shlex.quote(remote_root + '/gen_sdk.new')}; "

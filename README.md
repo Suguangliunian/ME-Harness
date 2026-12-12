@@ -1,6 +1,6 @@
 # FunCAD-Harness
 
-**[VehicleCAD-Bench & ME-Harness V5 合拢版上手指南](v5_vehiclecad/README.md)** — 考题契约、六层骨架、开放裁判、难度标尺与并发/反馈验证。
+**[VehicleCAD-Bench & ME-Harness V5 统一双沙盒引擎上手指南](v5_vehiclecad/README.md)** — `cad_harness` 六层统一引擎承接 Pro6000 bwrap + A100 Docker 双沙盒，整合考题契约、开放裁判、难度标尺与并发/反馈验证（底层双沙盒文档见 [`dual_sandbox/README.md`](dual_sandbox/README.md)）。
 
 [中文版](README.zh-CN.md)
 

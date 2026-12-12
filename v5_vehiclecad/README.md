@@ -15,11 +15,43 @@ python -m pytest
 
 | 模块 | 入口 | 职责与已验证指标/边界 |
 |---|---|---|
-| **六层骨架** `cad_harness/` | `layer1_bundle.py` → `layer2_context.py` → `layer3_runner.py` → `layer4_verifier.py` → `layer5a_exporter.py` / `layer5b_judge.py` → `layer6_report.py`；`cli.py`；`s2_assembly_plugin.py`、`s4_fea_plugin.py` | 不可变题包、公开上下文、沙盒执行、脱敏验证、只读 STEP 裁判、分轨报告。Linux 强隔离用 bwrap/Docker；`LocalSubprocessBackend` 只是 `process_only_dev`，不是物理气隙。单测在 `cad_harness/tests/`。 |
+| **六层骨架** `cad_harness/` | `layer1_bundle.py` → `layer2_context.py` → `layer3_runner.py` → `layer4_verifier.py` → `layer5a_exporter.py` / `layer5b_judge.py` → `layer6_report.py`；`dual_sandbox_backends.py`、`dual_sandbox_engine.py`、`_builtin_cad_eval.py`、`cli.py`；`s2_assembly_plugin.py`、`s4_fea_plugin.py` | 不可变题包、公开上下文、双沙盒物理气隙（**Pro6000 `bwrap + jail.py` Gen + A100 Docker `userns-remap` Eval**）、单向 SHA-256 Handoff 封存、脱敏验证、内置独立 CAD 评价核心、只读 STEP 裁判、分轨报告与红队审计。单测在 `cad_harness/tests/`。 |
 | **冻结契约** `spec/` | `V5_TASK_SPEC_RULEBOOK.md`、`task_spec_contract.schema.json`、`task_spec_contract.json` | T1–T4 四族 × L1–L4；真实 3D 起始门槛、ECO 联动、公开/隐藏切分、Main 与 HPDC 分轨。含 Schema、规则和审稿记录。 |
 | **开放裁判** `judge/` | `V5_OPEN_JUDGE_MATH_SPEC.md`、`open_judge_proto.py`、`proto_verification.json` | ① 可行性硬门禁；② 有物理尺度的违约度，含欠测下界；③ 精确 Pareto 前缘与归一化 HV。模拟夹具为 `simulation_only`，不是实车模型成绩或真实 FEA 精度证明。 |
 | **事前难度标尺** `difficulty/` | `v5_difficulty_scorer.py`、`run_empirical_validation.py`、`V5_DIFFICULTY_METRIC_REPORT.md` | 无量纲 `D_struct + D_tight + D_deriv`，不使用模型通过率拟合总权重。含验证 JSON、四面板图和针对缩放/旋转/契约缺失的回归。历史性能为回顾性先导，V5 新题结论仍以 `simulation_only` 为限。 |
 | **运行系统** `harness_sys/` | `compact_inspect_api.py`、`concurrent_runner.py`、`verify_feedback_engine.py`、`run_verify_ablation.py` | 紧凑几何反馈与 Verify 回执统一 **≤1536 UTF-8 bytes**；429/503 退避、原子 JSONL 修复与配置哈希续跑、模型并发限制。`tool_concurrency_bench.json` 和 `ablation_results.json` 是聚合结果，不是新的实车复跑。26 局试点 `claim_ceiling = pilot`，不得升级成总体因果证明。 |
+
+## 双沙盒统一引擎（Pro6000 bwrap Gen + A100 Docker Eval）
+
+`cad_harness` 现已直接承接仓库内的 `dual_sandbox/` 双沙盒配置（如 `sandbox.pro6000_a100.toml`），实现端到端跨机物理隔离闭环：
+
+- **Gen 侧（Pro6000 `RemotePro6000BwrapBackend` / 单机 Docker Gen，`uid 20001`）**：单向 SSH 仅推送 `public/` 与候选脚本，经 `bwrap --clearenv --unshare-user --unshare-net --tmpfs /personal_fast_storage --remount-ro /` + `jail.py`（`CapEff=0`, `NoNewPrivs=1`, `setrlimit`）执行几何探针与 Layer 4 Verify。
+- **One-Way Handoff 闸门**：仅提取纯文本 `solution.py`，拒绝符号链接/ELF/二进制与路径穿越，原子封存为 `0444/0555` + `handoff_manifest.json`（SHA-256 绑定）。
+- **Eval 侧（A100 `A100DockerAirGapBackend`，`funcad-eval:v1`，`uid 20002`，`--network none`）**：自动识别 A100 `userns-remap` UID 偏移并完成目录权属交接与超时容器回收，在断网只读容器中运行 Stage 5A 导出 STEP，随后由 Stage 5B 零候选代码执行只读裁判。
+- **独立运行**：当 `_external_data/` 缺失时，`legacy_adapter.py` 自动启用内置 `_builtin_cad_eval.py` 完成 AST、OCCT 拓扑、表面采样与 5-Init 反仿射 ICP 评判。
+
+```bash
+cd v5_vehiclecad
+
+# 1. Pro6000 bwrap + A100 Docker 实机红队隔离审计
+python -m cad_harness.cli dual-sandbox-audit --config /path/to/sandbox.pro6000_a100.toml
+
+# 2. 端到端 6 层双沙盒运行（支持直接评测 --solution 或接网关跑 H3_cad_harness）
+python -m cad_harness.cli run-dual-sandbox \
+  --config /path/to/sandbox.pro6000_a100.toml \
+  --bundle /path/to/task_bundle \
+  --episode-id ep_001 \
+  --solution /path/to/solution.py \
+  --gen-verify
+
+# 3. 兼容调度原 FunCAD PyChrono 双沙盒工作流
+python -m cad_harness.cli run-funcad-legacy \
+  --config /path/to/sandbox.pro6000_a100.toml \
+  --run-id demo_01 --task "Drop a 10 mm block under gravity." --difficulty medium
+
+# 4. 跨机双沙盒全量实机 pytest（含 Pro6000 bwrap + A100 Docker E2E）
+V5_DUAL_SANDBOX_CONFIG=/path/to/sandbox.pro6000_a100.toml python -m pytest
+```
 
 ## 什么是冻结边界？
 

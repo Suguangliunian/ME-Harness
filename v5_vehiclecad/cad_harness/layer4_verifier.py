@@ -18,7 +18,7 @@ from typing import Any
 
 from .cad_ops_policy import resolve_cad_ops_policy
 from .layer1_bundle import PublicTaskSpec, load_public_task_spec
-from .layer3_runner import LocalSubprocessBackend, SandboxBackend
+from .layer3_runner import LocalSubprocessBackend, SandboxBackend, is_containerized_backend
 from .legacy_adapter import (
     audit_ast_with_policy,
     check_extreme_coord_table_breaker,
@@ -176,7 +176,7 @@ def verify_submission(
             spec_file = tmp_dir / "verify_jobs.json"
             out_dir = tmp_dir / "out"
             out_dir.mkdir(parents=True, exist_ok=True)
-            is_containerized = backend.isolation_level in ("bwrap_airgap", "docker_airgap")
+            is_containerized = is_containerized_backend(backend)
             guest_cand = "/sandbox_in/solution.py" if is_containerized else str(sol_path)
             guest_out = "/sandbox_out" if is_containerized else str(out_dir)
             guest_spec = "/sandbox_in/verify_jobs.json" if is_containerized else str(spec_file)
@@ -197,7 +197,11 @@ def verify_submission(
                 ro_binds[sol_path] = guest_cand
                 ro_binds[spec_file] = guest_spec
                 rw_binds[out_dir] = guest_out
-            pypath = [] if is_containerized else [get_cad_ops_dir(), Path(__file__).resolve().parent.parent]
+            cad_ops_dir = get_cad_ops_dir()
+            if is_containerized:
+                pypath = [cad_ops_dir] if (pub_spec.cad_ops_profile != "pure_native" and cad_ops_dir.is_dir()) else []
+            else:
+                pypath = [cad_ops_dir, Path(__file__).resolve().parent.parent]
             res = backend.run_python(
                 _STAGE4_WRAPPER_SCRIPT,
                 args=[guest_spec],

@@ -65,6 +65,18 @@ class SandboxExecutionResult:
     command_preview: tuple[str, ...] = ()
 
 
+CONTAINERIZED_ISOLATION_LEVELS: frozenset[str] = frozenset({
+    "bwrap_airgap",
+    "docker_airgap",
+    "remote_pro6000_bwrap_airgap",
+})
+
+
+def is_containerized_backend(backend: "SandboxBackend") -> bool:
+    """Return True when the backend uses an isolated guest filesystem namespace."""
+    return getattr(backend, "isolation_level", "") in CONTAINERIZED_ISOLATION_LEVELS
+
+
 class SandboxBackend(ABC):
     """Abstract isolation plane for short-lived offline CAD Python subprocesses."""
 
@@ -802,7 +814,7 @@ def run_public_geometry_inspector(
         if (os.name != "nt" and shutil.which("bwrap") is not None)
         else LocalSubprocessBackend()
     )
-    is_container = backend.isolation_level in ("bwrap_airgap", "docker_airgap")
+    is_container = is_containerized_backend(backend)
     guest_pub = "/public" if is_container else pub_root.as_posix()
 
     preamble = (

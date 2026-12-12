@@ -20,6 +20,22 @@ from .cad_ops_policy import (
     CadOpsPolicy,
     resolve_cad_ops_policy,
 )
+from .dual_sandbox_backends import (
+    A100DockerAirGapBackend,
+    RemotePro6000BwrapBackend,
+    RemotePro6000Spec,
+    assert_no_private_exposure,
+    detect_docker_userns_offset,
+    load_dual_sandbox_config,
+)
+from .dual_sandbox_engine import (
+    DualSandboxEpisodeResult,
+    DualSandboxV5Engine,
+    HandoffIntegrityError,
+    V5HandoffBundle,
+    seal_v5_handoff_bundle,
+    verify_v5_handoff_bundle,
+)
 from .layer1_bundle import (
     BundleIsolationError,
     EcoParamContract,
@@ -71,6 +87,18 @@ __all__ = [
     "CANONICAL_FOUR_PRIMITIVES",
     "CadOpsPolicy",
     "resolve_cad_ops_policy",
+    "A100DockerAirGapBackend",
+    "RemotePro6000BwrapBackend",
+    "RemotePro6000Spec",
+    "assert_no_private_exposure",
+    "detect_docker_userns_offset",
+    "load_dual_sandbox_config",
+    "DualSandboxEpisodeResult",
+    "DualSandboxV5Engine",
+    "HandoffIntegrityError",
+    "V5HandoffBundle",
+    "seal_v5_handoff_bundle",
+    "verify_v5_handoff_bundle",
     "BundleIsolationError",
     "EcoParamContract",
     "LockedZoneSpec",

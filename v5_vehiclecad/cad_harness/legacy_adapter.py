@@ -71,15 +71,16 @@ def has_build123d() -> bool:
 
 
 def load_eval_adjustable_module() -> types.ModuleType:
-    """Load GeometryMentor's `eval_adjustable.py` (V1.1) with zero source rewrite."""
+    """Load GeometryMentor's `eval_adjustable.py` (V1.1), falling back to built-in evaluator when standalone."""
     global _CACHED_MODULE
     if _CACHED_MODULE is not None:
         return _CACHED_MODULE
 
     if not EVAL_ADJUSTABLE_PATH.exists():
-        raise FileNotFoundError(
-            f"Upstream eval_adjustable.py (V1.1) not found at {EVAL_ADJUSTABLE_PATH}"
-        )
+        from . import _builtin_cad_eval
+
+        _CACHED_MODULE = _builtin_cad_eval
+        return _CACHED_MODULE
 
     injected_stub = False
     if not has_build123d() and "build123d" not in sys.modules:
