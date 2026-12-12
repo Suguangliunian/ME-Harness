@@ -1,0 +1,699 @@
+{
+  "$schema": "./task_spec_contract.schema.json",
+  "spec_version": "5.1.0",
+  "boundary": {
+    "owner_zone": "zone_spec_bank",
+    "read_only_consumers": [
+      "JudgeMentor (v5_judge/)",
+      "DifficultyMentor (Rasch/IRT calibration & structural feature audit)"
+    ],
+    "non_intrusion_zones": [
+      "v5_judge/ scoring equations, solver selection, mesh element types, wall-clock timeouts & ungradable bucket internals",
+      "cad_harness/ sandbox runtime & plugin internals",
+      "DifficultyMentor Rasch/IRT algorithm implementation"
+    ]
+  },
+  "retired_families": [
+    {
+      "id": "V4_T1_CLEVIS_ORTHO",
+      "origin": "VehicleCAD-Bench V4 old T1 clevis drawing",
+      "disposition": "DEMOTED_TO_ZERO_WEIGHT_SMOKE_TEST",
+      "leaderboard_weight": 0.0,
+      "evidence_summary": "Round 4 37-episode pilot: T1 clevis passed 18/22 overall (L1 5/6, L2 5/6, L3 4/6, L4 4/4); DeepSeek, GLM, Kimi, Qwen4 scored 16/16 (100%) across L1-L4 (L4 in 3-8 rounds, 1-3 verify calls).",
+      "reason": "Public brief leaked pin center equations (px = 78.0 + pin_x_delta_mm, pz = 40.0 + pin_z_delta_mm) and left the outer ear profile design-free (0.435 mm extra joint margin), collapsing 3D engineering discrimination."
+    },
+    {
+      "id": "V4_T2_ORTHO_B31_SILL_NODE",
+      "origin": "VehicleCAD-Bench V4 V4_T2_L4_B31_9OF10_NODE",
+      "disposition": "SUPERSEDED_BY_CURVED_SUBASSEMBLY",
+      "leaderboard_weight": 0.0,
+      "evidence_summary": "Astra Round 4 audit (L89, L115) flagged all 3 seating pads as strictly orthogonal planes (Y=-747.8, Z=131.2) with explicit coordinate equations and rib placement hints in task.md, failing to force STEP surface extraction.",
+      "reason": "Replaced in V5 by genuinely curved, non-parallel BAIC BIW subassemblies with zero leaked pad coordinates or bolt equations."
+    },
+    {
+      "id": "XIAOLUO_BRIDGE_ELECTROTHERMAL",
+      "origin": "VehicleCAD v17.1.0 l4_systems/bridge",
+      "disposition": "EXCLUDED_FROM_MAIN_POOL",
+      "leaderboard_weight": 0.0,
+      "evidence_summary": "119 external electrothermal bridge / thermal calibration / 4-wire open-circuit tasks drove GPT-6.2 Sol from 82.39 (R16.2) to 44.06; 87 bridge tasks had 0 full passes (mean 0.6697).",
+      "reason": "Construct validity drift: evaluates resistor-foil electrothermal pulse diagnosis rather than 3D mechanical/BIW CAD engineering."
+    },
+    {
+      "id": "XIAOLUO_SATURATED_AND_STATIC_STEP",
+      "origin": "VehicleCAD v17.1.0 assembly-completion, basic system bench, selector, static STEP edit",
+      "disposition": "EXCLUDED_FROM_MAIN_POOL",
+      "leaderboard_weight": 0.0,
+      "evidence_summary": "assembly-completion 10/10 (100%), system bench 139/147 (94.78%), selector 9/9 (100%); static STEP without adjustable .py dropped pass rate from 75% to 25% in Exp-08.",
+      "reason": "Ceiling saturation on trivial benches and inability to replay hidden parametric ECO variants on static STEP edits."
+    }
+  ],
+  "global_redlines": [
+    {
+      "id": "RL1_NO_UNDERDETERMINED_SLICES",
+      "title": "反欠定与双向可追溯",
+      "rule": "Ban sparse-slice freeform guessing (old S1 10-slice) and 2D-undimensionable Bezier freeform splines in T1. Public inputs must be 100% sufficient for a qualified engineer; every private gauge must trace back to an explicit public callout or boundary.",
+      "enforcement_scope": ["V5_T1_DRAWING_PARAM_ECO", "V5_T2_SUBASSEMBLY_SYNTHESIS", "V5_T3_MULTIPART_COUPLED_ECO", "V5_T4_PACKAGED_MULTILOAD_FEA"]
+    },
+    {
+      "id": "RL2_NO_CONSTRUCT_DRIFT",
+      "title": "反构念漂移",
+      "rule": "Exclude electrothermal bridge / open-circuit diagnostics, FreeCAD-coupled evaluators, and static non-parametric STEP edits lacking @dataclass Params + build(params).",
+      "enforcement_scope": ["V5_T1_DRAWING_PARAM_ECO", "V5_T2_SUBASSEMBLY_SYNTHESIS", "V5_T3_MULTIPART_COUPLED_ECO", "V5_T4_PACKAGED_MULTILOAD_FEA"]
+    },
+    {
+      "id": "RL3_NO_EQUATION_OR_PARAM_SMUGGLING",
+      "title": "反公式泄漏与走私",
+      "rule": "Forbid derived coordinate equations or rib-layout hints in task.md; ban import_step, raw OCP, hardcoded coordinate/terrace tables, and Params scalar smuggling (<=24 non-ECO scalars). Keep private/ physically unmounted.",
+      "enforcement_scope": ["V5_T1_DRAWING_PARAM_ECO", "V5_T2_SUBASSEMBLY_SYNTHESIS", "V5_T3_MULTIPART_COUPLED_ECO", "V5_T4_PACKAGED_MULTILOAD_FEA"]
+    },
+    {
+      "id": "RL4_NO_STEP_TREE_OR_LINEAGE_LEAK",
+      "title": "反 STEP 树与对称兄弟件泄漏",
+      "rule": "Scrub cached meshes, thumbnails, hidden bodies, BOM hints, and mirror sibling parts from public/ STEP assets; deduplicate splits and few-shot banks by 24/364 BAIC design lineage; never mix main and advanced_hpdc targets in one task record.",
+      "enforcement_scope": ["V5_T2_SUBASSEMBLY_SYNTHESIS", "V5_T3_MULTIPART_COUPLED_ECO", "V5_T4_PACKAGED_MULTILOAD_FEA"]
+    },
+    {
+      "id": "RL5_NO_PROXY_OR_OPEN_SHELL_BLINDSPOT",
+      "title": "反代理体投机与开放壳盲区",
+      "rule": "For 0-thickness open-shell BIW neighbors, ban pure solid-overlap volume as sole clash check; mandate B-Rep surface minimum distance, face-split-invariant projected contact area, wrench sweep corridors, signed datum-registered port motion gauges, and reject empty variant dictionaries.",
+      "enforcement_scope": ["V5_T1_DRAWING_PARAM_ECO", "V5_T2_SUBASSEMBLY_SYNTHESIS", "V5_T3_MULTIPART_COUPLED_ECO", "V5_T4_PACKAGED_MULTILOAD_FEA"]
+    },
+    {
+      "id": "RL6_SANDBOX_SEPARATION_AND_NO_SILENT_PASS",
+      "title": "三权分离与无静默放水",
+      "rule": "Public self-check responses stay <1.5KB without score/pass/threshold/private keys; zero-thickness shells cannot enter solid-only FEA; measurement/solver anomalies must fail explicitly (never silent pass); valid model-solved L4 items cannot be deleted post-hoc.",
+      "enforcement_scope": ["V5_T1_DRAWING_PARAM_ECO", "V5_T2_SUBASSEMBLY_SYNTHESIS", "V5_T3_MULTIPART_COUPLED_ECO", "V5_T4_PACKAGED_MULTILOAD_FEA"]
+    }
+  ],
+  "task_families": [
+    {
+      "family_id": "V5_T1_DRAWING_PARAM_ECO",
+      "display_name": "正式工程图 → 参数化实体零件 + ECO",
+      "rd_scenario": "带斜基准/凸台的机加耳座、铸造安装支架、折弯机加复合件的参数化 0→1 建模与工程变更",
+      "tracks_supported": ["main"],
+      "geometry_representation": "watertight_solid",
+      "open_shell_neighbor_metrology": "not_applicable_single_solid_target",
+      "entry_threshold_l1": {
+        "minimum_3d_gate": "必须为 2D 工程图 100% 可全标注的水密实体件，且含 >=1 处非正交斜基准面或辅助视图斜孔；严禁在题面给出坐标方程，需从多视图/剖视图推算并过单标量 ECO",
+        "retired_trivial_pattern": "永久取消旧 T1 正交平面铰链（直给销孔方程且外耳全自由）及全员易过的无斜孔开放圆弧梁 G_5"
+      },
+      "ladder_progression": {
+        "L1": "含 >=1 处非正交斜基准/辅助视图斜孔的水密实体自建 + 单标量 ECO",
+        "L2": "非平凡局部坐标变换 + 剖视图可见不对称特征重建",
+        "L3": "单 ECO 传播至 >=2 个功能特征组并保锁定基准/最小壁厚",
+        "L4": "双斜孔共享辅助基准 + 仅剖面可见不对称避让腔 + 第二强制接口桥接，联合 ECO 存在过名义/单状态而仅联合失败反例"
+      },
+      "public_whitelist": [
+        "multi_view_engineering_drawings_ortho_section_aux",
+        "paired_structured_dimension_transcription_no_derived_equations",
+        "public_eco_parameter_ranges",
+        "public_geometry_inspection_api"
+      ],
+      "private_whitelist": [
+        "hidden_single_and_joint_eco_cases",
+        "oblique_bore_coaxiality_and_go_nogo_thresholds",
+        "section_only_pocket_and_wall_thickness_thresholds",
+        "non_edited_zone_retention_thresholds",
+        "bidirectional_traceability_matrix"
+      ],
+      "allowed_freedoms": [
+        "explicitly_unconstrained_transition_fillets",
+        "explicitly_open_non_functional_outer_contours",
+        "valid_feature_tree_ordering"
+      ],
+      "forbidden_items": [
+        "coordinate_equations_in_task_md",
+        "undimensionable_freeform_bezier_splines",
+        "global_chamfer_distance_cutoff",
+        "import_step_in_solution",
+        "raw_ocp_calls",
+        "hardcoded_coordinate_tables",
+        "params_scalar_smuggling_over_24"
+      ],
+      "anti_cheat_strategies": [
+        "ast_policy_and_scalar_cap_check",
+        "non_edited_zone_retention_check",
+        "solid_go_nogo_bore_pin_and_collar",
+        "signed_single_and_joint_eco_regeneration"
+      ],
+      "delivery_contract": "@dataclass Params + build(params: Params = Params()) -> Solid (single watertight connected Solid)",
+      "acceptance_gauge_interfaces": [
+        "solid_go_nogo_bore_gauge",
+        "oblique_axis_coaxiality_gauge",
+        "section_pocket_depth_and_min_wall_gauge",
+        "non_edited_zone_retention_gauge",
+        "signed_eco_port_motion_gauge"
+      ],
+      "downstream_readonly_metadata": {
+        "judge_interface_keys": [
+          "strict_pass_obligations",
+          "datum_traceability_refs",
+          "eco_single_and_joint_states",
+          "retention_zone_specs"
+        ],
+        "difficulty_interface_keys": [
+          "lineage_id",
+          "target_tier",
+          "non_ortho_datum_count",
+          "coupled_feature_groups",
+          "eco_joint_interaction_flag"
+        ],
+        "required_control_fixtures": {
+          "positive_controls": 2,
+          "defect_specific_negatives": 6
+        }
+      }
+    },
+    {
+      "family_id": "V5_T2_SUBASSEMBLY_SYNTHESIS",
+      "display_name": "北汽子总成 N-1 → 补第 N 件",
+      "rd_scenario": "真实北汽白车身曲面节点缺件创成（B柱上端-上边梁节点支架、过桥支架、传感器座）",
+      "tracks_supported": ["main"],
+      "geometry_representation": "watertight_solid",
+      "open_shell_neighbor_metrology": "mandatory_brep_min_distance_and_projected_contact_area_no_solid_volume_only_clash",
+      "entry_threshold_l1": {
+        "minimum_3d_gate": "基于真实北汽曲面邻件 STEP（禁正交纯平面垫块与泄坐标提示），须用公开量测工具实测弯曲/倾斜界面并完成贴合面与标准紧固件通道创成",
+        "retired_trivial_pattern": "取消平行/正交纯平面垫块补件及 task.md 明文泄露贴合面与螺栓方程的 V4_T2_L4 旧题"
+      },
+      "ladder_progression": {
+        "L1": "真实北汽弯曲/非平行邻件 STEP 实测贴合 + 标准紧固件通道",
+        "L2": "局部派生装配位姿 + 1 处真实邻件/包络避让",
+        "L3": "单紧固件位移触发多法兰重布 + 扳手扫掠走廊避让第 3 紧邻曲面件",
+        "L4": "跨两非平行弯曲实车界面贴合 + 多移动螺栓/扳手走廊 + 联合 ECO 同步挤压净空"
+      },
+      "public_whitelist": [
+        "scrubbed_baic_curved_neighbor_step_files",
+        "keepout_envelope_step_files",
+        "semantic_datum_and_fastener_interface_contract_no_derived_coords",
+        "public_eco_parameter_ranges",
+        "inspect_public_geometry_tool"
+      ],
+      "private_whitelist": [
+        "joint_eco_cases",
+        "variant_assembly_specs",
+        "oem_reference_and_heterogeneous_witness_parts",
+        "pad_projected_seating_area_and_normal_thresholds",
+        "wrench_sweep_and_bore_gauge_thresholds"
+      ],
+      "allowed_freedoms": [
+        "any_stiffening_rib_bridge_or_flange_topology_satisfying_interfaces",
+        "legal_boolean_lightweighting_within_volume_and_wall_limits"
+      ],
+      "forbidden_items": [
+        "leaked_pad_plane_or_bolt_equations_in_task_md",
+        "oem_part_static_chamfer_distance_rejection",
+        "thin_needle_or_strip_proxy_contact",
+        "solid_overlap_only_clash_on_open_shell_neighbors",
+        "cached_step_meshes_thumbnails_or_mirror_siblings",
+        "single_parameter_memorization"
+      ],
+      "anti_cheat_strategies": [
+        "step_asset_scrubbing_and_mirror_sibling_removal",
+        "brep_surface_min_distance_on_open_shell_neighbors",
+        "face_split_invariant_projected_contact_area",
+        "four_cylinder_go_nogo_and_wrench_sweep",
+        "signed_port_motion_and_empty_variant_ban"
+      ],
+      "delivery_contract": "@dataclass Params + build(params: Params = Params()) -> Solid (single watertight Solid in vehicle frame)",
+      "acceptance_gauge_interfaces": [
+        "projected_curved_seating_area_and_normal_gauge",
+        "open_shell_brep_min_distance_clearance_gauge",
+        "four_cylinder_bore_and_wrench_sweep_gauge",
+        "min_wall_and_volume_envelope_gauge",
+        "signed_port_motion_gauge"
+      ],
+      "downstream_readonly_metadata": {
+        "judge_interface_keys": [
+          "pad_roi_specs",
+          "bore_and_wrench_corridors",
+          "open_shell_clearance_budgets",
+          "eco_port_motion_bands"
+        ],
+        "difficulty_interface_keys": [
+          "lineage_id",
+          "target_tier",
+          "active_curved_neighbor_count",
+          "keepout_count",
+          "moving_corridor_count"
+        ],
+        "required_control_fixtures": {
+          "positive_controls": 2,
+          "defect_specific_negatives": 6
+        }
+      }
+    },
+    {
+      "family_id": "V5_T3_MULTIPART_COUPLED_ECO",
+      "display_name": "双父件耦合 ECO 变更传播",
+      "rd_scenario": "顶盖外板-天窗加强板联动、白车身双父件接插件移位、安装轨加宽与焊点翻边搭接协调",
+      "tracks_supported": ["main"],
+      "geometry_representation": "watertight_solid",
+      "open_shell_neighbor_metrology": "thickened_solid_parents_use_solid_clash_plus_brep_min_distance_against_open_shell_neighbors",
+      "entry_threshold_l1": {
+        "minimum_3d_gate": "独立双父件持久化字典返回 + >=2 处非共享锁定互换基准（明确规定实体化料厚，严禁两件共用单一平移标量抄近道）",
+        "retired_trivial_pattern": "取消两父件共用单一 bolt_spacing 平移的玩具题，及对 0 厚度开放薄壳施加失效体积穿模量规的伪合同"
+      },
+      "ladder_progression": {
+        "L1": "实体化独立双父件持久化返回 + 非共享锁定互换基准",
+        "L2": "旋转基准/局部坐标变换下保接缝齐平与搭接面积",
+        "L3": "单基准移动触发两父件焊点/翻边搭接重分配并保非共享互换锁区",
+        "L4": "双轴耦合变更，两件同向协同移动并在联合状态下保跨件同轴对齐与邻件净空"
+      },
+      "public_whitelist": [
+        "two_blind_editable_thickened_parent_py_files",
+        "surrounding_neighbor_step_files",
+        "ecn_change_order_with_non_shared_locked_datums"
+      ],
+      "private_whitelist": [
+        "coupled_multipart_spec",
+        "single_and_joint_coupled_interchange_variants",
+        "non_shared_locked_anchor_anti_swap_checks",
+        "cross_part_clash_lap_and_coaxial_thresholds"
+      ],
+      "allowed_freedoms": [
+        "internal_zoned_refactoring_of_both_parent_parts",
+        "weld_flange_lap_redistribution_and_rigid_follow_motion"
+      ],
+      "forbidden_items": [
+        "leaking_by_deleting_branches_from_answer",
+        "shared_hidden_global_shortcut_scalar",
+        "solid_overlap_volume_applied_to_zero_thickness_shells",
+        "individual_pass_with_joint_misalignment",
+        "swapping_or_intruding_locked_anchor_faces"
+      ],
+      "anti_cheat_strategies": [
+        "dual_part_and_assembly_replay_sha256_sealing",
+        "part_id_integrity_and_non_shared_anchor_drift_check",
+        "thickened_solid_overlap_cap_or_shell_intersection_zero_check",
+        "face_split_invariant_lap_contact_and_coaxial_pin"
+      ],
+      "delivery_contract": "dict[str, Solid] persisted for both declared part_ids (explicit gauge thickness per part; if shell mode is opted in, intersection-curve=0 replaces volume clash)",
+      "acceptance_gauge_interfaces": [
+        "dual_part_id_presence_and_replay_seal",
+        "non_shared_locked_anchor_drift_gauge",
+        "inter_part_interference_gauge",
+        "flange_lap_contact_area_and_gap_gauge",
+        "cross_part_coaxial_bore_gauge",
+        "open_shell_neighbor_min_distance_gauge"
+      ],
+      "downstream_readonly_metadata": {
+        "judge_interface_keys": [
+          "required_part_ids",
+          "locked_anchor_specs",
+          "inter_part_clash_mode",
+          "lap_contact_rois"
+        ],
+        "difficulty_interface_keys": [
+          "lineage_id",
+          "target_tier",
+          "coupled_axis_count",
+          "non_shared_locked_interface_count",
+          "cad_ops_profile"
+        ],
+        "required_control_fixtures": {
+          "positive_controls": 2,
+          "defect_specific_negatives": 6
+        }
+      }
+    },
+    {
+      "family_id": "V5_T4_PACKAGED_MULTILOAD_FEA",
+      "display_name": "紧包络多工况结构力学",
+      "rd_scenario": "有限包装空间、维修走廊与质量上限约束下的轻量化承力实体结构（Main 轨道纵梁区安装座 + advanced_hpdc 单列压铸减震器塔）",
+      "tracks_supported": ["main", "advanced_hpdc"],
+      "geometry_representation": "watertight_solid",
+      "open_shell_neighbor_metrology": "biw_shell_packaging_neighbors_checked_by_brep_min_distance_while_target_part_must_be_watertight_solid",
+      "entry_threshold_l1": {
+        "minimum_3d_gate": "真实包装避让 + 锁死 MassCap + 非共线双工况载荷 + 水密单连通实体交付（严禁单向宽松支架，严禁 0 厚度开放壳体直接提交实体力学评测，严禁给解题结构提示）",
+        "retired_trivial_pattern": "取消宽大包络 + 单一主载荷支架，及带筋位/腹板路线剧透提示的旧 T4 题面"
+      },
+      "ladder_progression": {
+        "L1": "真实包装避让 + 锁死 MassCap + 非共线双工况水密实体",
+        "L2": "局部筋位/腹板避让变更且保名义刚度/应力达标",
+        "L3": "单 ECO 引起质量与刚度/服务走廊竞争打紧",
+        "L4": "MassCap + 非共线双工况 + 移动维修走廊耦合，常规标准腹板过名义/单状态但在联合状态超限"
+      },
+      "public_whitelist": [
+        "packaging_keepout_and_mounting_step_files",
+        "material_constitutive_and_min_wall_spec",
+        "locked_mass_cap_kg",
+        "non_collinear_load_cases_and_bc_rois_no_construction_hints",
+        "bounded_public_nominal_fea_tool_max_4_calls"
+      ],
+      "private_whitelist": [
+        "eco_joint_geometry_and_load_reverification",
+        "hidden_eccentric_load_or_service_corridor_variants",
+        "p99_von_mises_and_displacement_thresholds",
+        "local_active_port_response_thresholds"
+      ],
+      "allowed_freedoms": [
+        "any_watertight_single_connected_lightweight_solid_topology_within_process_class"
+      ],
+      "forbidden_items": [
+        "zero_thickness_open_shell_submitted_to_solid_fea",
+        "construction_or_web_routing_hints_in_task_md",
+        "mixing_main_and_advanced_hpdc_in_same_task",
+        "space_filling_solid_brick",
+        "disconnected_floating_islands",
+        "zero_area_degenerate_point_loading",
+        "single_collinear_load_case"
+      ],
+      "anti_cheat_strategies": [
+        "single_connected_watertight_solid_gate",
+        "non_zero_effective_bearing_area_bc_check",
+        "local_port_response_vs_global_displacement_check",
+        "strict_main_vs_hpdc_track_separation"
+      ],
+      "delivery_contract": "@dataclass Params + build(params: Params = Params()) -> Solid (single watertight connected Solid; solver/mesh/timeout owned by JudgeMentor)",
+      "acceptance_gauge_interfaces": [
+        "packaging_and_corridor_clearance_gauge",
+        "single_connected_body_and_bearing_area_gauge",
+        "multiload_stiffness_and_p99_stress_gauge",
+        "mass_cap_and_min_wall_gauge",
+        "local_port_activity_gauge"
+      ],
+      "downstream_readonly_metadata": {
+        "judge_interface_keys": [
+          "material_constitutive",
+          "mass_cap_kg",
+          "load_case_specs",
+          "bearing_roi_min_areas_mm2",
+          "p99_stress_and_disp_caps"
+        ],
+        "difficulty_interface_keys": [
+          "lineage_id",
+          "target_tier",
+          "track",
+          "non_collinear_load_count",
+          "mass_envelope_ratio"
+        ],
+        "required_control_fixtures": {
+          "positive_controls": 2,
+          "defect_specific_negatives": 6
+        }
+      }
+    }
+  ],
+  "sample_specs": [
+    {
+      "sample_id": "V5_EXEMPLAR_T1_B31_OBLIQUE_BRACKET",
+      "family_id": "V5_T1_DRAWING_PARAM_ECO",
+      "target_tier": "L1",
+      "track": "main",
+      "geometry_representation": "watertight_solid",
+      "asset_readiness": "needs_2d_drawing_and_solid_authoring",
+      "baic_parts": [
+        {
+          "part_id": "VCB_B31__Part_047",
+          "chinese_name": "左A柱下内板（实车接口基准上下文）",
+          "role": "reference_interface_context",
+          "track": "main",
+          "layer_tier": "Layer_B_Sheet",
+          "gt_faces": 239,
+          "gt_bounds_mm": [358.55, -784.55, -80.47, 921.0, -698.98, 901.2]
+        }
+      ],
+      "public_inputs": [
+        "全标注多视图工程图（主/俯/左正交视图 + 剖视图 A-A + 22.5° 辅助斜视图 C + 基准 A/B/C，严禁给出坐标方程）",
+        "基于 B31 左A柱下内板接口派生的水密机加安装座结构化尺寸转录表（不含推导坐标答案）",
+        "3 个公开 ECO 变量名义值与允许范围"
+      ],
+      "hidden_checks": [
+        "辅助视图 22.5° 斜基准面上双同轴斜孔（D = 10.2 +- 0.3 mm）实体通止规与同轴度校验",
+        "仅剖视图 A-A 可见的不对称减重避让腔深度（14.0 +- 0.4 mm）与最小壁厚 >= 4.0 mm 校验",
+        "非编辑基准面 A/B 保留漂移（<= 0.15 mm）及单因素+联合 ECO 同步再生"
+      ],
+      "eco_parameters": [
+        { "name": "oblique_bore_pitch_delta_mm", "unit": "mm", "nominal": 0.0, "min_delta": -6.0, "max_delta": 8.0 },
+        { "name": "pocket_offset_delta_mm", "unit": "mm", "nominal": 0.0, "min_delta": -5.0, "max_delta": 5.0 },
+        { "name": "flange_thickness_delta_mm", "unit": "mm", "nominal": 0.0, "min_delta": -1.5, "max_delta": 2.0 }
+      ],
+      "gauge_and_load_requirements": {
+        "eval_scope": "explicitly_dimensioned_features_only",
+        "oblique_datum_angle_deg": 22.5,
+        "bore_go_nogo_mm": { "nominal_mm": 10.2, "tolerance_mm": 0.3 },
+        "section_pocket_depth_mm": { "nominal_mm": 14.0, "tolerance_mm": 0.4 },
+        "min_wall_mm": 4.0,
+        "retention_max_drift_mm": 0.15
+      },
+      "anti_cheat_focus": [
+        "彻底淘汰旧 T1 正交铰链与全员易过的无斜孔开放圆弧梁 G_5",
+        "杜绝自由 Bezier 样条欠定，每条量规 100% 双向回指 2D 工程图标准标注",
+        "禁止在 task.md 泄露斜孔坐标公式，严禁 import_step / 裸 OCP / Params 标量走私"
+      ]
+    },
+    {
+      "sample_id": "V5_EXEMPLAR_T2_B31_BPILLAR_ROOF_NODE",
+      "family_id": "V5_T2_SUBASSEMBLY_SYNTHESIS",
+      "target_tier": "L4",
+      "track": "main",
+      "geometry_representation": "watertight_solid",
+      "asset_readiness": "needs_curved_subassembly_packaging",
+      "baic_parts": [
+        {
+          "part_id": "VCB_B31__Part_049",
+          "chinese_name": "左B柱内板（弯曲竖向贴合面）",
+          "role": "contact_neighbor",
+          "track": "main",
+          "layer_tier": "Layer_A",
+          "gt_faces": 254,
+          "gt_bounds_mm": [1317.0, -838.06, 60.94, 1873.77, -668.01, 1303.9]
+        },
+        {
+          "part_id": "VCB_B31__Part_067",
+          "chinese_name": "左侧围上边梁内板（倾斜曲面贴合面）",
+          "role": "contact_neighbor",
+          "track": "main",
+          "layer_tier": "Layer_A",
+          "gt_faces": 231,
+          "gt_bounds_mm": [1346.93, -693.16, 1273.45, 2494.81, -569.46, 1445.66]
+        },
+        {
+          "part_id": "VCB_B31__Part_069",
+          "chinese_name": "左侧围前部加强板（第3紧邻避让曲面壳）",
+          "role": "clearance_neighbor",
+          "track": "main",
+          "layer_tier": "Layer_B_Sheet",
+          "gt_faces": 815,
+          "gt_bounds_mm": [374.15, -879.56, -80.46, 2111.0, -577.94, 1445.77]
+        }
+      ],
+      "public_inputs": [
+        "清零缓存/镜像件的 B31 上B柱—上边梁真实弯曲邻件 STEP 组（核心交汇区 Part_049 + Part_067 + 第3紧邻件 Part_069 等）",
+        "气帘/线束禁入包络 STEP 与语义级紧固件/扳手安装方向要求（严禁给出任何贴合面坐标或螺栓方程）",
+        "inspect_public_geometry 公开 STEP 曲面实测工具"
+      ],
+      "hidden_checks": [
+        "B柱曲面法兰（>= 1800 mm²）与上边梁倾斜法兰（>= 1500 mm²）的曲面投影贴合面积与法向一致性",
+        "针对 0 厚度开放壳邻件的 B-Rep 表面最小距离（>= 0.25 mm）及禁入包络净空（>= 1.00 mm）",
+        "M9 紧固孔通止规（D = 9.2 +- 0.5 mm）+ R = 8.0 mm 扳手扫掠走廊避让第3邻件 Part_069 与联合 ECO 端口有符号位移"
+      ],
+      "eco_parameters": [
+        { "name": "roof_bolt_dx_mm", "unit": "mm", "nominal": 0.0, "min_delta": -8.0, "max_delta": 10.0 },
+        { "name": "bpillar_bolt_dz_mm", "unit": "mm", "nominal": 0.0, "min_delta": -10.0, "max_delta": 8.0 }
+      ],
+      "gauge_and_load_requirements": {
+        "neighbor_clearance_mode": "brep_min_distance_and_projected_contact_area_for_open_shells",
+        "neighbor_clearance_min_mm": 0.25,
+        "keepout_clearance_min_mm": 1.0,
+        "pad_min_areas_mm2": { "bpillar_curved_flange": 1800, "roof_rail_inclined_flange": 1500 },
+        "bore_go_nogo_mm": { "nominal_mm": 9.2, "tolerance_mm": 0.5 },
+        "wrench_corridor_radius_mm": 8.0,
+        "min_wall_mm": 3.0,
+        "volume_range_mm3": [32000, 220000]
+      },
+      "anti_cheat_focus": [
+        "彻底替换正交平面且题面泄方程的 V4_T2_L4 旧题，迫使模型真实测量弯曲非平行 STEP 曲面",
+        "所有 baic_parts 均锚定真实接触/紧邻件（纠偏旧表误锚 85 mm 外 Part_135 错误）",
+        "禁用开放壳纯实体体积判零干涉，必检 B-Rep 表面最小距离与扳手扫掠走廊"
+      ]
+    },
+    {
+      "sample_id": "V5_EXEMPLAR_T3_B31_ROOF_COUPLED",
+      "family_id": "V5_T3_MULTIPART_COUPLED_ECO",
+      "target_tier": "L3",
+      "track": "main",
+      "geometry_representation": "watertight_solid",
+      "asset_readiness": "needs_blind_parent_py_authoring",
+      "baic_parts": [
+        {
+          "part_id": "VCB_B31__Part_147",
+          "chinese_name": "顶盖外板（实体化料厚 0.7 mm）",
+          "role": "target_part",
+          "track": "main",
+          "layer_tier": "Layer_B_Sheet",
+          "gt_faces": 250,
+          "gt_bounds_mm": [963.14, -679.06, 1307.71, 3636.67, 0.0, 1489.17]
+        },
+        {
+          "part_id": "VCB_B31__Part_045",
+          "chinese_name": "天窗加强板（实体化料厚 1.0 mm）",
+          "role": "target_part",
+          "track": "main",
+          "layer_tier": "Layer_B_Sheet",
+          "gt_faces": 184,
+          "gt_bounds_mm": [1241.47, -651.29, 1416.72, 2891.61, 0.0, 1486.43]
+        },
+        {
+          "part_id": "VCB_B31__Part_067",
+          "chinese_name": "左侧围上边梁内板（边界避让邻件）",
+          "role": "clearance_neighbor",
+          "track": "main",
+          "layer_tier": "Layer_A",
+          "gt_faces": 231,
+          "gt_bounds_mm": [1346.93, -693.16, 1273.45, 2494.81, -569.46, 1445.66]
+        }
+      ],
+      "public_inputs": [
+        "2 份对 ECN 盲写的实体化可编辑父件 .py（Part_147 料厚 0.7 mm、Part_045 料厚 1.0 mm）",
+        "周边只读开放壳邻件 STEP（含左侧围上边梁 Part_067）",
+        "天窗开口前移/展宽与排水槽深化 ECN 变更单（含 3 处明确锁定互换基准与搭接焊点区）"
+      ],
+      "hidden_checks": [
+        "双 part_id 水密实体持久化返回、离线重放签名与防调包校验",
+        "3 处锁定互换基准零漂移：Y=0 对称边（<= 0.25 mm）、Part_147 前风挡搭接法兰（仅属外板）、Part_045 后顶横梁耳片（仅属加强板）",
+        "单状态与联合状态下双实体穿模 <= 0.5 mm³、焊点翻边搭接投影面积 >= 3200 mm²、跨件同轴定位孔通止规及对开放壳 Part_067 最小距离 >= 1.50 mm"
+      ],
+      "eco_parameters": [
+        { "name": "sunroof_front_shift_dx_mm", "unit": "mm", "nominal": 0.0, "min_delta": -15.0, "max_delta": 20.0 },
+        { "name": "sunroof_width_delta_mm", "unit": "mm", "nominal": 0.0, "min_delta": -12.0, "max_delta": 16.0 },
+        { "name": "ditch_depth_delta_mm", "unit": "mm", "nominal": 0.0, "min_delta": -4.0, "max_delta": 6.0 }
+      ],
+      "gauge_and_load_requirements": {
+        "inter_part_clash_mode": "solid_overlap_volume",
+        "solid_gauge_thickness_mm": { "VCB_B31__Part_147": 0.7, "VCB_B31__Part_045": 1.0 },
+        "cross_part_interference_max_mm3": 0.5,
+        "lap_contact_min_area_mm2": 3200.0,
+        "lap_max_gap_mm": 0.3,
+        "coaxial_bore_mm": { "nominal_mm": 8.2, "tolerance_mm": 0.3 },
+        "neighbor_clearance_mode": "brep_min_distance_for_open_shell_neighbors",
+        "neighbor_clearance_min_mm": 1.5,
+        "locked_datums": [
+          { "datum_id": "Y0_SYMMETRY_CENTERLINE", "owner_part": "shared_both", "max_drift_mm": 0.25 },
+          { "datum_id": "FRONT_WINDSHIELD_HEADER_FLANGE", "owner_part": "VCB_B31__Part_147", "max_drift_mm": 0.25 },
+          { "datum_id": "REAR_ROOF_BOW_MOUNT_TABS", "owner_part": "VCB_B31__Part_045", "max_drift_mm": 0.25 }
+        ]
+      },
+      "anti_cheat_focus": [
+        "双父件强制实体化（0.7/1.0 mm 料厚），彻底消除对 0 厚度薄壳测体积干涉恒为 0.0 mm³ 的物理盲区",
+        "显式声明非共享锁定互换基准与跨件同轴孔，堵死共用单一标量同步缩放抄近道",
+        "标注 asset_readiness=needs_blind_parent_py_authoring，不虚报现成双盲母件"
+      ]
+    },
+    {
+      "sample_id": "V5_EXEMPLAR_T4_MAIN_B31_RAIL_MOUNT",
+      "family_id": "V5_T4_PACKAGED_MULTILOAD_FEA",
+      "target_tier": "L4",
+      "track": "main",
+      "geometry_representation": "watertight_solid",
+      "asset_readiness": "needs_curved_subassembly_packaging",
+      "baic_parts": [
+        {
+          "part_id": "VCB_B31__Part_118",
+          "chinese_name": "左后纵梁（只读包装与安装环境壳）",
+          "role": "contact_neighbor",
+          "track": "main",
+          "layer_tier": "Layer_A",
+          "gt_faces": 142,
+          "gt_bounds_mm": [2081.94, -728.95, 55.72, 3390.48, -468.2, 230.81]
+        },
+        {
+          "part_id": "VCB_B31__Part_004",
+          "chinese_name": "中地板（只读包装避让环境壳）",
+          "role": "clearance_neighbor",
+          "track": "main",
+          "layer_tier": "Layer_A",
+          "gt_faces": 175,
+          "gt_bounds_mm": [2156.48, -746.04, 126.62, 3104.72, 0.0, 256.97]
+        }
+      ],
+      "public_inputs": [
+        "B31 左后纵梁 Part_118 与中地板 Part_004 包装避让 STEP + 移动维修走廊禁入包络",
+        "Al 6061-T6 材料本构、最小壁厚 >= 3.0 mm、锁定质量上限 MassCap <= 0.620 kg",
+        "固定底座 ROI（>= 1400 mm²）、加载端面 ROI（>= 700 mm²）、非共线双工况载荷向量（严禁给出腹板/筋位构造提示）与有界名义 FEA（<= 4 次）"
+      ],
+      "hidden_checks": [
+        "水密单连通实体与非零有效承载面校验（严禁漂浮断块、实心大铁块与单点退化加载）",
+        "名义及全 ECO 单/联合状态下双非共线工况最大位移（<= 0.75 / 0.95 mm）、P99 von Mises 应力（<= 165 MPa）与 MassCap <= 0.620 kg",
+        "移动维修走廊扫掠净空 >= 2.00 mm、对开放壳邻件最小距离及端口局部活性响应"
+      ],
+      "eco_parameters": [
+        { "name": "tip_reach_dx_mm", "unit": "mm", "nominal": 0.0, "min_delta": -8.0, "max_delta": 10.0 },
+        { "name": "corridor_dz_mm", "unit": "mm", "nominal": 0.0, "min_delta": -6.0, "max_delta": 8.0 }
+      ],
+      "gauge_and_load_requirements": {
+        "solidification_protocol": "candidate_synthesizes_watertight_solid_mount_inside_biw_shell_packaging_bay",
+        "material": { "name": "Al-6061-T6", "E_mpa": 69000.0, "nu": 0.33, "rho_kg_m3": 2700.0 },
+        "mass_cap_kg": 0.62,
+        "min_wall_mm": 3.0,
+        "fixed_roi_min_area_mm2": 1400.0,
+        "loaded_roi_min_area_mm2": 700.0,
+        "corridor_clearance_min_mm": 2.0,
+        "require_single_connected_body": true,
+        "load_cases": [
+          { "case_id": "LC1_vertical_braking_shear", "force_n": [700.0, 0.0, -2200.0], "max_disp_mm": 0.75, "p99_stress_cap_mpa": 165.0 },
+          { "case_id": "LC2_lateral_cornering_torsion", "force_n": [0.0, 1400.0, -700.0], "max_disp_mm": 0.95, "p99_stress_cap_mpa": 165.0 }
+        ]
+      },
+      "anti_cheat_focus": [
+        "main 轨道独立建档，不与 advanced_hpdc 混装",
+        "候选交付物为水密实体承力支架（Part_118/004 仅作只读环境壳），杜绝 0 厚度薄壳送入实体力学评测",
+        "彻底剥离 V4 旧题中的腹板/隔板走线剧透提示，并绑定端口局部活性防全局代理分歧"
+      ]
+    },
+    {
+      "sample_id": "V5_EXEMPLAR_T4_HPDC_C71KB_G87_TOWER",
+      "family_id": "V5_T4_PACKAGED_MULTILOAD_FEA",
+      "target_tier": "L3",
+      "track": "advanced_hpdc",
+      "geometry_representation": "watertight_solid",
+      "asset_readiness": "needs_cast_solid_fea_packaging",
+      "baic_parts": [
+        {
+          "part_id": "VCB_C71KB__G_87",
+          "chinese_name": "左前减震器塔（压铸实体化目标件）",
+          "role": "target_part",
+          "track": "advanced_hpdc",
+          "layer_tier": "Layer_B_HPDC",
+          "gt_faces": 414,
+          "gt_bounds_mm": [-207.96, -887.7, 265.17, 249.6, -382.19, 615.58]
+        }
+      ],
+      "public_inputs": [
+        "C71KB 左前轮罩/纵梁包装接口包络与压铸减震器塔顶环/法兰基准（授权使用 build_stepped_shell + add_rib_network 原语）",
+        "AlSi10Mg 压铸铝本构、压铸最小壁厚 >= 3.0 mm、强制实体化封闭交付与 MassCap <= 3.20 kg",
+        "周圈法兰固定 ROI（>= 4500 mm²）、减震器塔顶环加载 ROI（>= 1800 mm²）、非共线双工况载荷向量与有界名义 FEA（<= 4 次）"
+      ],
+      "hidden_checks": [
+        "压铸实体化封闭单连通校验（严禁提交原 XML 9 开放壳/295 自由边薄片或漂浮断块）",
+        "名义及单/联合 ECO 状态下垂向冲击与侧向过弯双工况最大位移（<= 1.20 / 1.50 mm）、P99 应力（<= 180 MPa）与 MassCap <= 3.20 kg",
+        "弹簧/减震器维修通道扫掠净空 >= 3.00 mm 与端口局部活性响应"
+      ],
+      "eco_parameters": [
+        { "name": "tower_height_delta_mm", "unit": "mm", "nominal": 0.0, "min_delta": -10.0, "max_delta": 12.0 },
+        { "name": "mount_ring_radius_delta_mm", "unit": "mm", "nominal": 0.0, "min_delta": -5.0, "max_delta": 6.0 },
+        { "name": "flange_width_delta_mm", "unit": "mm", "nominal": 0.0, "min_delta": -4.0, "max_delta": 6.0 },
+        { "name": "wall_draft_delta_mm", "unit": "mm", "nominal": 0.0, "min_delta": -1.5, "max_delta": 2.0 }
+      ],
+      "gauge_and_load_requirements": {
+        "solidification_protocol": "explicit_cast_wall_solidification_min_3mm_watertight_solid_no_open_shell_submission",
+        "material": { "name": "AlSi10Mg-HPDC", "E_mpa": 70000.0, "nu": 0.33, "rho_kg_m3": 2670.0 },
+        "mass_cap_kg": 3.2,
+        "min_wall_mm": 3.0,
+        "fixed_roi_min_area_mm2": 4500.0,
+        "loaded_roi_min_area_mm2": 1800.0,
+        "corridor_clearance_min_mm": 3.0,
+        "require_single_connected_body": true,
+        "load_cases": [
+          { "case_id": "LC1_strut_bump_vertical", "force_n": [0.0, 0.0, 8500.0], "max_disp_mm": 1.2, "p99_stress_cap_mpa": 180.0 },
+          { "case_id": "LC2_cornering_lateral_combined", "force_n": [-2400.0, 4200.0, 3000.0], "max_disp_mm": 1.5, "p99_stress_cap_mpa": 180.0 }
+        ]
+      },
+      "anti_cheat_focus": [
+        "严格归入 advanced_hpdc 独立轨道，不混入 main 榜均值",
+        "强制压铸实体化封闭壁厚协议，禁止直接交开放壳体或硬编码多边形台阶坐标表（如原型内硬编码表）",
+        "求解器选型、网格单元类型与超时处置权完全留给 JudgeMentor，本契约仅锁物理指标"
+      ]
+    }
+  ]
+}

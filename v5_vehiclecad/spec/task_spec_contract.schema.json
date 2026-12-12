@@ -1,0 +1,539 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vehiclecad-bench.local/schemas/v5_spec/task_spec_contract.schema.json",
+  "title": "VehicleCAD-Bench V5 Task Specification Contract Schema",
+  "description": "Pure JSON Schema (Draft 2020-12) exported by zone_spec_bank for read-only machine validation of task_spec_contract.json by JudgeMentor and DifficultyMentor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "spec_version",
+    "boundary",
+    "retired_families",
+    "global_redlines",
+    "task_families",
+    "sample_specs"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "./task_spec_contract.schema.json"
+    },
+    "spec_version": {
+      "type": "string",
+      "pattern": "^5\\.\\d+\\.\\d+$"
+    },
+    "boundary": {
+      "$ref": "#/$defs/BoundaryDeclaration"
+    },
+    "retired_families": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/RetiredFamily"
+      }
+    },
+    "global_redlines": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/RedlineRule"
+      }
+    },
+    "task_families": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/TaskFamilySpec"
+      }
+    },
+    "sample_specs": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "$ref": "#/$defs/SampleSpec"
+      }
+    }
+  },
+  "$defs": {
+    "FamilyId": {
+      "type": "string",
+      "enum": [
+        "V5_T1_DRAWING_PARAM_ECO",
+        "V5_T2_SUBASSEMBLY_SYNTHESIS",
+        "V5_T3_MULTIPART_COUPLED_ECO",
+        "V5_T4_PACKAGED_MULTILOAD_FEA"
+      ]
+    },
+    "DifficultyTier": {
+      "type": "string",
+      "enum": ["L1", "L2", "L3", "L4"]
+    },
+    "TrackType": {
+      "type": "string",
+      "enum": ["main", "advanced_hpdc"]
+    },
+    "GeometryRepresentation": {
+      "type": "string",
+      "enum": [
+        "watertight_solid",
+        "oriented_shell_with_pid_thickness"
+      ]
+    },
+    "PartRole": {
+      "type": "string",
+      "enum": [
+        "target_part",
+        "contact_neighbor",
+        "clearance_neighbor",
+        "reference_interface_context"
+      ]
+    },
+    "EcoParameterSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "unit", "nominal", "min_delta", "max_delta"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "unit": { "type": "string", "enum": ["mm", "deg", "N"] },
+        "nominal": { "type": "number" },
+        "min_delta": { "type": "number" },
+        "max_delta": { "type": "number" }
+      }
+    },
+    "BoreGoNoGoSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nominal_mm", "tolerance_mm"],
+      "properties": {
+        "nominal_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "tolerance_mm": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "BoundaryDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner_zone", "read_only_consumers", "non_intrusion_zones"],
+      "properties": {
+        "owner_zone": { "type": "string", "const": "zone_spec_bank" },
+        "read_only_consumers": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 2
+        },
+        "non_intrusion_zones": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 3
+        }
+      }
+    },
+    "RetiredFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "origin", "disposition", "leaderboard_weight", "evidence_summary", "reason"],
+      "properties": {
+        "id": { "type": "string" },
+        "origin": { "type": "string" },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "DEMOTED_TO_ZERO_WEIGHT_SMOKE_TEST",
+            "EXCLUDED_FROM_MAIN_POOL",
+            "SUPERSEDED_BY_CURVED_SUBASSEMBLY"
+          ]
+        },
+        "leaderboard_weight": { "type": "number", "const": 0.0 },
+        "evidence_summary": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    },
+    "RedlineRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "rule", "enforcement_scope"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "rule": { "type": "string" },
+        "enforcement_scope": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FamilyId" },
+          "minItems": 1
+        }
+      }
+    },
+    "TaskFamilySpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family_id",
+        "display_name",
+        "rd_scenario",
+        "tracks_supported",
+        "geometry_representation",
+        "open_shell_neighbor_metrology",
+        "entry_threshold_l1",
+        "ladder_progression",
+        "public_whitelist",
+        "private_whitelist",
+        "allowed_freedoms",
+        "forbidden_items",
+        "anti_cheat_strategies",
+        "delivery_contract",
+        "acceptance_gauge_interfaces",
+        "downstream_readonly_metadata"
+      ],
+      "properties": {
+        "family_id": { "$ref": "#/$defs/FamilyId" },
+        "display_name": { "type": "string" },
+        "rd_scenario": { "type": "string" },
+        "tracks_supported": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TrackType" },
+          "minItems": 1
+        },
+        "geometry_representation": { "$ref": "#/$defs/GeometryRepresentation" },
+        "open_shell_neighbor_metrology": { "type": "string" },
+        "entry_threshold_l1": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["minimum_3d_gate", "retired_trivial_pattern"],
+          "properties": {
+            "minimum_3d_gate": { "type": "string" },
+            "retired_trivial_pattern": { "type": "string" }
+          }
+        },
+        "ladder_progression": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["L1", "L2", "L3", "L4"],
+          "properties": {
+            "L1": { "type": "string" },
+            "L2": { "type": "string" },
+            "L3": { "type": "string" },
+            "L4": { "type": "string" }
+          }
+        },
+        "public_whitelist": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "private_whitelist": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "allowed_freedoms": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "forbidden_items": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "anti_cheat_strategies": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "delivery_contract": { "type": "string" },
+        "acceptance_gauge_interfaces": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "downstream_readonly_metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["judge_interface_keys", "difficulty_interface_keys", "required_control_fixtures"],
+          "properties": {
+            "judge_interface_keys": {
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 1
+            },
+            "difficulty_interface_keys": {
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 1
+            },
+            "required_control_fixtures": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["positive_controls", "defect_specific_negatives"],
+              "properties": {
+                "positive_controls": { "type": "integer", "minimum": 2 },
+                "defect_specific_negatives": { "type": "integer", "minimum": 6 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "PartProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["part_id", "chinese_name", "role", "track", "layer_tier", "gt_faces", "gt_bounds_mm"],
+      "properties": {
+        "part_id": { "type": "string" },
+        "chinese_name": { "type": "string" },
+        "role": { "$ref": "#/$defs/PartRole" },
+        "track": { "$ref": "#/$defs/TrackType" },
+        "layer_tier": { "type": "string" },
+        "gt_faces": { "type": "integer", "minimum": 1 },
+        "gt_bounds_mm": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 6,
+          "maxItems": 6
+        }
+      }
+    },
+    "T1GaugeRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eval_scope",
+        "oblique_datum_angle_deg",
+        "bore_go_nogo_mm",
+        "section_pocket_depth_mm",
+        "min_wall_mm",
+        "retention_max_drift_mm"
+      ],
+      "properties": {
+        "eval_scope": { "type": "string", "const": "explicitly_dimensioned_features_only" },
+        "oblique_datum_angle_deg": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 90 },
+        "bore_go_nogo_mm": { "$ref": "#/$defs/BoreGoNoGoSpec" },
+        "section_pocket_depth_mm": { "$ref": "#/$defs/BoreGoNoGoSpec" },
+        "min_wall_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "retention_max_drift_mm": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "T2GaugeRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "neighbor_clearance_mode",
+        "neighbor_clearance_min_mm",
+        "keepout_clearance_min_mm",
+        "pad_min_areas_mm2",
+        "bore_go_nogo_mm",
+        "wrench_corridor_radius_mm",
+        "min_wall_mm",
+        "volume_range_mm3"
+      ],
+      "properties": {
+        "neighbor_clearance_mode": {
+          "type": "string",
+          "const": "brep_min_distance_and_projected_contact_area_for_open_shells"
+        },
+        "neighbor_clearance_min_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "keepout_clearance_min_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "pad_min_areas_mm2": {
+          "type": "object",
+          "minProperties": 2,
+          "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "bore_go_nogo_mm": { "$ref": "#/$defs/BoreGoNoGoSpec" },
+        "wrench_corridor_radius_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "min_wall_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "volume_range_mm3": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "T3GaugeRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inter_part_clash_mode",
+        "solid_gauge_thickness_mm",
+        "cross_part_interference_max_mm3",
+        "lap_contact_min_area_mm2",
+        "lap_max_gap_mm",
+        "coaxial_bore_mm",
+        "neighbor_clearance_mode",
+        "neighbor_clearance_min_mm",
+        "locked_datums"
+      ],
+      "properties": {
+        "inter_part_clash_mode": {
+          "type": "string",
+          "enum": ["solid_overlap_volume", "shell_intersection_and_offset_clearance"]
+        },
+        "solid_gauge_thickness_mm": {
+          "type": "object",
+          "minProperties": 2,
+          "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "cross_part_interference_max_mm3": { "type": "number", "minimum": 0 },
+        "lap_contact_min_area_mm2": { "type": "number", "exclusiveMinimum": 0 },
+        "lap_max_gap_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "coaxial_bore_mm": { "$ref": "#/$defs/BoreGoNoGoSpec" },
+        "neighbor_clearance_mode": {
+          "type": "string",
+          "const": "brep_min_distance_for_open_shell_neighbors"
+        },
+        "neighbor_clearance_min_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "locked_datums": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["datum_id", "owner_part", "max_drift_mm"],
+            "properties": {
+              "datum_id": { "type": "string" },
+              "owner_part": { "type": "string" },
+              "max_drift_mm": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "T4LoadCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "force_n", "max_disp_mm", "p99_stress_cap_mpa"],
+      "properties": {
+        "case_id": { "type": "string" },
+        "force_n": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max_disp_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "p99_stress_cap_mpa": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "T4GaugeRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "solidification_protocol",
+        "material",
+        "mass_cap_kg",
+        "min_wall_mm",
+        "fixed_roi_min_area_mm2",
+        "loaded_roi_min_area_mm2",
+        "corridor_clearance_min_mm",
+        "require_single_connected_body",
+        "load_cases"
+      ],
+      "properties": {
+        "solidification_protocol": { "type": "string" },
+        "material": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "E_mpa", "nu", "rho_kg_m3"],
+          "properties": {
+            "name": { "type": "string" },
+            "E_mpa": { "type": "number", "exclusiveMinimum": 0 },
+            "nu": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 0.5 },
+            "rho_kg_m3": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "mass_cap_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "min_wall_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "fixed_roi_min_area_mm2": { "type": "number", "exclusiveMinimum": 0 },
+        "loaded_roi_min_area_mm2": { "type": "number", "exclusiveMinimum": 0 },
+        "corridor_clearance_min_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "require_single_connected_body": { "type": "boolean", "const": true },
+        "load_cases": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/T4LoadCase" }
+        }
+      }
+    },
+    "SampleSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_id",
+        "family_id",
+        "target_tier",
+        "track",
+        "geometry_representation",
+        "asset_readiness",
+        "baic_parts",
+        "public_inputs",
+        "hidden_checks",
+        "eco_parameters",
+        "gauge_and_load_requirements",
+        "anti_cheat_focus"
+      ],
+      "properties": {
+        "sample_id": { "type": "string" },
+        "family_id": { "$ref": "#/$defs/FamilyId" },
+        "target_tier": { "$ref": "#/$defs/DifficultyTier" },
+        "track": { "$ref": "#/$defs/TrackType" },
+        "geometry_representation": { "$ref": "#/$defs/GeometryRepresentation" },
+        "asset_readiness": {
+          "type": "string",
+          "enum": [
+            "ready_in_registry",
+            "needs_2d_drawing_and_solid_authoring",
+            "needs_curved_subassembly_packaging",
+            "needs_blind_parent_py_authoring",
+            "needs_cast_solid_fea_packaging"
+          ]
+        },
+        "baic_parts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PartProvenance" },
+          "minItems": 1
+        },
+        "public_inputs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "hidden_checks": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "eco_parameters": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/EcoParameterSpec" },
+          "minItems": 2
+        },
+        "gauge_and_load_requirements": { "type": "object" },
+        "anti_cheat_focus": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "family_id": { "const": "V5_T1_DRAWING_PARAM_ECO" } } },
+          "then": { "properties": { "gauge_and_load_requirements": { "$ref": "#/$defs/T1GaugeRequirements" } } }
+        },
+        {
+          "if": { "properties": { "family_id": { "const": "V5_T2_SUBASSEMBLY_SYNTHESIS" } } },
+          "then": { "properties": { "gauge_and_load_requirements": { "$ref": "#/$defs/T2GaugeRequirements" } } }
+        },
+        {
+          "if": { "properties": { "family_id": { "const": "V5_T3_MULTIPART_COUPLED_ECO" } } },
+          "then": { "properties": { "gauge_and_load_requirements": { "$ref": "#/$defs/T3GaugeRequirements" } } }
+        },
+        {
+          "if": { "properties": { "family_id": { "const": "V5_T4_PACKAGED_MULTILOAD_FEA" } } },
+          "then": { "properties": { "gauge_and_load_requirements": { "$ref": "#/$defs/T4GaugeRequirements" } } }
+        }
+      ]
+    }
+  }
+}
